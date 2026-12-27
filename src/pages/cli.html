@@ -5,29 +5,28 @@ FireSend CLI: SFTP command line for Windows and Linux | Install an SFTP command 
 <ol class="steps">
 <li><div><h3>Copy this line into a terminal</h3>{{install}}<p>It downloads FireSend, checks it, and from then on <code>firesend</code> works in every new terminal. You don't need to be an administrator, and you don't need the app. The same line brings you the newest version later.</p>
 <details><summary>What it does, and how to remove it</summary><p>You can read both scripts first: <a href="{{site}}/install.ps1">Windows</a>, <a href="{{site}}/install.sh">Linux</a>. They install one program for your user only: on Windows in <code>%LOCALAPPDATA%\Programs\FireSend CLI</code>, on Linux in <code>~/.local/bin</code> (as root in <code>/usr/local/bin</code>), and add that folder to your PATH.</p><p>To remove it, delete that folder on Windows, or <code>~/.local/bin/firesend</code> on Linux. Your saved servers stay.</p><p>Windows 10 and 11, 64-bit. Linux on 64-bit Intel or AMD, with glibc {{glibc}} or newer: Ubuntu 22.04, Debian 12, Fedora 35, RHEL 9 and later. Not yet: ARM, Alpine, macOS.</p></details></div></li>
-<li><div><h3>Choose your server</h3><p>Do you use SSH already? Then <code>import-ssh-config</code> takes your servers over. Servers you saved in the app on the same PC are there anyway. Or name the server in the command.</p>
-<div class="code"><pre>firesend import-ssh-config
-firesend profiles
-firesend ls . --profile "My server"
-firesend ls . --host files.example.com --user mia --key ~/.ssh/id_ed25519</pre><button class="copy" type="button">Copy</button></div></div></li>
-<li><div><h3>Trust the server once</h3><p>FireSend never talks to a server it doesn't know. The first time it shows the key and stops. Compare it with what your hosting company says, then trust it:</p>
-<div class="code"><pre>firesend ls . --profile "My server" --hostkey SHA256:... --accept-new</pre><button class="copy" type="button">Copy</button></div></div></li></ol></article>
+<li><div><h3>Save your server</h3><p>Give it a short name. It shows the server's fingerprint, asks for your password and signs in once to test it. Servers you saved in the app on the same PC are there already.</p>
+<div class="code"><pre>firesend add web mia@example.com</pre><button class="copy" type="button">Copy</button></div></div></li>
+<li><div><h3>Copy files</h3><p>Write the name of the server and a colon before every path on it. With only one server saved you can leave it out.</p>
+<div class="code"><pre>firesend put ./site web:/var/www/
+firesend get web:/var/www/site.zip
+firesend ls web:</pre><button class="copy" type="button">Copy</button></div><p>More: <code>firesend help</code>, or <code>firesend help put</code> for one command.</p></div></li></ol></article>
 <article id="commands"><h2>Commands</h2><p>Words in &lt;angle brackets&gt; are yours to fill in, those in [square brackets] can be left out.</p>
 {{commands}}</article>
 <article id="options"><h2>Options</h2><p>They can stand anywhere in the command.</p><dl class="opts">{{options}}</dl></article>
 <article id="scripts"><h2>In scripts</h2><ul>
 <li>A command that did all its work ends with 0, any other with 1.</li>
 <li><code>--json</code> puts the answer on standard output and nothing else. Reasons for a failure are on standard error.</li>
-<li>A script can't trust a new server. Do that once by hand, as the same user.</li>
-<li>Give <code>--profile</code> always, so the script still works when you save a second server.</li></ul>
-<h3>PowerShell</h3><div class="code"><pre>$plan = firesend sync ./site /var/www --profile "My server" --dry-run --json | ConvertFrom-Json
+<li>A script is never asked anything: it can't trust a new server, and <code>rm</code> deletes at once. Do <code>firesend add</code> once by hand, as the same user.</li>
+<li>Write the server's name always, so the script still works when you save a second one.</li></ul>
+<h3>PowerShell</h3><div class="code"><pre>$plan = firesend sync ./site web:/var/www --dry-run --json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw "FireSend could not compare the folders" }
 "$($plan.totals.uploadNewCount) new files"
-firesend sync ./site /var/www --profile "My server"
+firesend sync ./site web:/var/www
 if ($LASTEXITCODE -ne 0) { throw "Not everything was sent" }</pre><button class="copy" type="button">Copy</button></div>
 <h3>Linux shell</h3><div class="code"><pre>set -e
-firesend sync ./site /var/www --profile "My server" --dry-run --json &gt; plan.json
-firesend sync ./site /var/www --profile "My server"</pre><button class="copy" type="button">Copy</button></div></article>
+firesend sync ./site web:/var/www --dry-run --json &gt; plan.json
+firesend sync ./site web:/var/www</pre><button class="copy" type="button">Copy</button></div></article>
 <article id="config"><h2>A file for your sync</h2><p>Keep folders and direction in <code>firesend.yaml</code> and start it with <code>firesend sync --config firesend.yaml</code>. JSON with the same names works too.</p>
 <div class="code"><pre>{{yaml}}</pre><button class="copy" type="button">Copy</button></div><p>A setting it doesn't know stops the sync, so a typing mistake can't send or delete the wrong files. Patterns for files to leave out are not supported yet.</p></article>
 <article id="errors"><h2>Messages</h2><dl class="opts">{{errors}}</dl></article>

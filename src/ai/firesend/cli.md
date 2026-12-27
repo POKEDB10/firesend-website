@@ -17,18 +17,21 @@ One line, no questions, no administrator or root, no other packages. Ask the use
 
 ## In short
 
-- Always pass `--json` and `--profile "<name or id>"`. Without `--profile` a command works only while exactly one server is saved.
-- Exit code: 0 = all work done, 1 = anything else. The JSON is on standard output, the reason for a failure on standard error (plain text, `Command failed: ...`).
-- It never asks a question, so it never hangs waiting for one. That also means `rm` deletes at once.
-- Not possible: adding a server by hand (write it into `~/.ssh/config` and run `import-ssh-config`, use `--host` for one command, or use the Windows app), running shell commands on the server (use `ssh`), wildcards in paths, more than one file in `get` and `put` (use `sync`).
+- Write the server before the path: `firesend ls web:/var/www --json`. The names: `firesend servers --json`. Without a name a command works only while exactly one server is saved.
+- Always pass `--json`. Exit code: 0 = all work done, 1 = anything else. The JSON is on standard output, the reason for a failure on standard error (plain text, `Command failed: ...`).
+- It asks questions only when a person sits at a terminal, so it never hangs waiting for you. That also means `rm` deletes at once when you run it.
+- `put` and `get` take folders too.
+- Not possible: running shell commands on the server (use `ssh`), wildcards in paths, more than one file or folder in `get` and `put` (use a folder).
 
-## First connection
+## Add a server
 
-An unknown server is refused with `HOST_KEY_UNKNOWN` and its fingerprint. `--accept-new` works only in a real terminal, not when you or a script run the command. So ask the user to run this themself after comparing the fingerprint:
+Never ask the user for a password. Save the address, then let the user finish it in their own terminal:
 
 ```
-firesend ls . --profile "My server" --hostkey SHA256:... --accept-new
+firesend add web mia@example.com --json
 ```
+
+Then tell the user to type `firesend login web`. It shows the server's fingerprint, asks if they trust it, asks for the password without showing it, and signs in once to test. Until then every command on this server is refused with `HOST_KEY_UNKNOWN`.
 
 `HOST_KEY_MISMATCH` means the key changed. Stop and tell the user.
 
@@ -59,11 +62,11 @@ firesend ls . --profile "My server" --hostkey SHA256:... --accept-new
 ## Example: deploy a folder safely
 
 ```powershell
-$plan = firesend sync ./site /var/www --profile "My server" --dry-run --json | ConvertFrom-Json
+$plan = firesend sync ./site web:/var/www --dry-run --json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw "could not compare the folders" }
 $plan.entries | Where-Object actionKind -ne Identical | Select-Object actionKind, relativePath
 # show this to the user, then:
-firesend sync ./site /var/www --profile "My server" --json
+firesend sync ./site web:/var/www --json
 if ($LASTEXITCODE -ne 0) { throw "not everything was sent" }
 ```
 
@@ -71,7 +74,7 @@ On Linux:
 
 ```sh
 set -e
-firesend sync ./site /var/www --profile "My server" --dry-run --json > plan.json
+firesend sync ./site web:/var/www --dry-run --json > plan.json
 # show the user what is in plan.json, then:
-firesend sync ./site /var/www --profile "My server" --json
+firesend sync ./site web:/var/www --json
 ```

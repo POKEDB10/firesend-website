@@ -1,9 +1,9 @@
 [
- ["HOST_KEY_UNKNOWN","You never trusted this server. Compare the key it shows, then trust it in the app or with `--accept-new`. No password was sent."],
- ["HOST_KEY_MISMATCH","The server shows another key than before. Ask its admin before you go on. A known key can only be changed in the app."],
- ["2 connections are saved: name one with --profile","FireSend doesn't guess which server you mean."],
- ["--accept-new is refused in batch mode","Only a person in a terminal can trust a new server."],
- ["Remote path not found","`rm` found nothing under this path."],
- ["... is a folder; put sends one file","Use `sync` for folders."],
- ["Warning: SHA-256 unverified (size matched)","The file arrived with the right size. Its checksum could not be compared, because this connection may run no commands on the server. Servers from `import-ssh-config` and `--host` start that way."]
+ ["HOST_KEY_UNKNOWN", "Nobody trusted this server yet. Run the command yourself in a terminal: it shows the fingerprint and asks. Or connect once in the app. No password was sent."],
+ ["HOST_KEY_MISMATCH", "The server shows another key than before. Ask its admin before you go on. A known key can only be changed in the app."],
+ ["Which server? Write its name before the path", "Several servers are saved, and FireSend does not guess. Write `web:/folder`, not only `/folder`."],
+ ["--accept-new is refused in batch mode", "Only a person in a terminal can trust a new server."],
+ ["... does not exist on the server", "`rm` found nothing under this path."],
+ ["There is no saved server \"...\"", "The name before the `:` is mistyped, or the server is not saved yet. A file here whose name has a colon in it: `./a:b`."],
+ ["Warning: SHA-256 unverified (size matched)", "The file arrived with the right size. Its checksum could not be compared, because this connection may run no commands on the server. Servers from `import-ssh-config` and `--host` start that way."]
 ]

@@ -24,7 +24,11 @@ The Windows app brings its own copy: `%LOCALAPPDATA%\FireSend Desktop\firesend.e
 
 - Over HTTP: `firesend mcp --http 127.0.0.1:41920`, POST JSON-RPC to `/mcp` with `Content-Type: application/json` and `Authorization: Bearer TOKEN`. TOKEN comes from the variable `FIRESEND_MCP_TOKEN` or the file named in `FIRESEND_MCP_TOKEN_FILE`; with neither, a random one is printed to standard error. Only this PC can reach it.
 
-The app the assistant runs in must be started again after the setup. Before the first use the user connects once and trusts the server's key, in the app or with `firesend ls . --profile NAME --hostkey SHA256:... --accept-new` in a terminal; you can't do that for them.
+The app the assistant runs in must be started again after the setup.
+
+## Add a server
+
+`firesend_add_connection` with `name`, `host`, `username` and maybe `port` saves the address. **Never ask for the password**: there is no field for it. Then tell the user what `next_step` says: they type `firesend login NAME` in a terminal, or open the server in the app. They see the fingerprint, trust it and enter the password there; you can't do that for them. Until then the server is refused with `HOST_KEY_UNKNOWN`. Commands on a server you added stay off until the user ticks them in the app.
 
 ## What you may do
 
@@ -37,7 +41,7 @@ The user sets this for each server, or "read only" for all of them at once (in t
 | `read_write_no_delete` (default) | also write, upload, download, rename, chmod, sync without deletes |
 | `full_access` | also delete, after a preview |
 
-- `firesend_exec_command` also needs `allow_remote_exec: true` on the connection ("Let FireSend run commands on this server", ticked by default for servers added in the app). It is not limited to folders or to "no deletes": **ask the user before a command that changes or deletes anything.**
+- `firesend_exec_command` also needs `allow_remote_exec: true` on the connection ("Let FireSend run commands on this server", ticked by default for servers the user added). It is not limited to folders or to "no deletes": **ask the user before a command that changes or deletes anything.**
 - The user can limit you to one server folder and one local folder.
 - Always refused: private keys, `authorized_keys`, `.pem`, `.pfx`, `.p12`, `.kdbx`, `.env` files (`.env.example` is fine), anything in `.ssh`.
 - Files on the PC can only go to the Recycle Bin, and only if the user switched that on.
@@ -75,7 +79,7 @@ Kind: *reads* changes nothing, *changes* writes or starts a transfer, *destructi
 
 | Text | Meaning, and what to do |
 |---|---|
-| `HOST_KEY_UNKNOWN` | the user has not trusted this server yet: they connect once, in the app or in a terminal (see Connect) |
+| `HOST_KEY_UNKNOWN` | the user has not trusted this server yet: they connect once, in the app or with `firesend login NAME` in a terminal (see Add a server) |
 | `HOST_KEY_MISMATCH` | the server shows another key than before. Stop and tell the user; it may be an attack or a new server |
 | `Remote execution is disabled for profile` | the user unticked "Let FireSend run commands on this server" in this connection |
 | `Profile policy is ReadWriteNoDelete` | deletes are not allowed: "Full access" in the settings would allow them |

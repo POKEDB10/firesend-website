@@ -17,7 +17,7 @@ Pages for people, to give to the user: {{site}} (features: {{site}}/features, he
 ## Which one to use
 
 1. Tools named `firesend_...` are available to you: use them (MCP). They keep to what the user allowed.
-2. You have a terminal on the user's Windows or Linux computer, but no such tools: use the CLI, with `--json` and `--profile`. If it is missing, offer to install it: `{{installWindows}}` or `{{installLinux}}`.
+2. You have a terminal on the user's Windows or Linux computer, but no such tools: use the CLI, with `--json` and the server before the path (`web:/var/www`). If it is missing, offer to install it: `{{installWindows}}` or `{{installLinux}}`.
 3. You have neither: explain the steps in the app, or suggest connecting you through MCP.
 
 All three share one list of saved servers per user of the computer, and none of them shows you a password.

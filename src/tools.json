@@ -1,5 +1,6 @@
 [
  {"name": "firesend_list_profiles", "what": "List the saved server connections. A connection's id or name is the profile_id of the other tools.", "kind": "reads", "args": [["cursor", "string", false, ""], ["folder_id", "string", false, ""], ["max_results", "number", false, ""], ["tag", "string", false, ""]]},
+ {"name": "firesend_add_connection", "what": "Save a new server. Never ask for its password: the user signs in once themselves, as next_step says.", "kind": "changes", "args": [["host", "string", true, ""], ["name", "string", true, ""], ["port", "number", false, ""], ["username", "string", true, ""]]},
  {"name": "firesend_test_connection", "what": "Sign in to a server and measure the delay.", "kind": "reads", "args": [["profile_id", "string", true, ""]]},
  {"name": "firesend_import_ssh_config", "what": "List the hosts in an OpenSSH config file on this PC (default ~/.ssh/config). Saves nothing.", "kind": "reads", "args": [["path", "string", false, ""]]},
  {"name": "firesend_list_bookmarks", "what": "List the saved server folders, of all connections or one.", "kind": "reads", "args": [["cursor", "string", false, ""], ["max_results", "number", false, ""], ["profile_id", "string", false, ""]]},

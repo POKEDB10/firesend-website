@@ -19,7 +19,7 @@ Ask the user first. No administrator needed. The same line updates it. In the te
 
 ## Add a server
 
-1. You: `firesend add web mia@example.com --json` (another port: `mia@example.com:2022`)
+1. You: `firesend add NAME USER@ADDRESS --json`, for example `firesend add web mia@example.com --json`. With a port: `firesend add web mia@example.com:2022 --json`
 2. The user, in their own terminal: `firesend login web`. They check the server's key and type the password. You can't do this step.
 3. You: `firesend ls web: --json` to see that it works.
 
@@ -31,15 +31,17 @@ Ask the user first. No administrator needed. The same line updates it. In the te
 | `firesend ls web:/dir` | `type`: `f` file, `d` folder. Not below the folder |
 | `firesend get web:/dir/a.txt ./here/` | file or folder. Without a second path: into the current folder |
 | `firesend put ./a.txt web:/dir/` | file or folder. A file with the same name is replaced |
-| `firesend sync ./site web:/dir` | from left to right, only new and newer files. Turn it round to fetch |
+| `firesend sync ./site web:/dir` | uploads only new and newer files |
+| `firesend sync web:/dir ./site` | downloads only new and newer files |
+| `firesend sync ./site web:/dir --delete` | also deletes on the right what is not on the left. First with `--dry-run` |
 | `firesend rm web:/dir/old` | file or folder, at once, no undo. Look with `ls` first |
 | `firesend relay a:/x.tar b:/x.tar` | one file from server to server |
 | `firesend watch web:/dir` | prints changes until it is stopped |
 | `firesend remove web` | forgets the saved server. Nothing is deleted on it |
 | `firesend status` | version, number of servers |
 
-Sync options: `--dry-run` shows the plan, `--delete` also deletes what the source does not have, `--mode twoway` goes both ways.
-`--dry-run` works for `sync`, `put` and `get`, not for `rm`.
+`firesend sync ./site web:/dir --mode twoway` goes both ways.
+`--dry-run` shows the plan and changes nothing. It works for `sync`, `put` and `get`, not for `rm`.
 
 Every command with all options and an example of its JSON: {{ai}}/commands
 

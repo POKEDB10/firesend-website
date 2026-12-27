@@ -41,7 +41,7 @@ section,.bar,footer{padding-inline:max(5vw,20px)}section{padding-block:0 var(--g
 html:not(.play) :is(#road,#bits,#file,.sumbit,#same,.stage .fire){display:none}
 /* with motion: everything lies on one stage that stays while the page scrolls */
 .play .story{height:calc(100svh + 9.2*72svh)}
-.play .stage{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden;background:var(--flame)}
+.play .stage{position:sticky;top:71px;margin-top:-1px;height:calc(100svh - 71px);overflow:hidden;background:var(--flame)}
 .play .stage>*{position:absolute}
 .play .hero,.play .end{background:none;left:50%;width:min(1000px,100%);margin-left:max(-500px,-50%);z-index:4;will-change:transform,opacity}
 .play .hero h1{font-size:clamp(38px,min(5.6vw,8.8svh),76px)}.play .hero{gap:min(18px,2svh);top:clamp(20px,5vh,56px);padding-block:0}.play .end{top:50%;height:380px;margin-top:-210px;padding-block:0;align-content:center;z-index:6}
@@ -98,6 +98,6 @@ summary::before{content:"";flex:none;width:9px;height:9px;border:solid currentCo
 footer{padding-block:28px 32px;border-top:1px solid #3d3d3d;position:relative;z-index:1;background:var(--coal)}footer .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}footer a{min-height:44px;display:inline-flex;align-items:center}footer .brand{color:#fff;font-weight:600;text-decoration:none}footer small{flex-basis:100%;padding-top:8px}
 @media(max-width:960px){.doc,.lead{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:8px;margin-bottom:8px}.side a{flex:none;background:var(--card)}}
 @media(max-width:759px){.play .shots{aspect-ratio:1/1.05}.far{display:none}.scene{grid-template-columns:1fr}.play .pane{width:min(420px,100vw - 40px)}#pc{border-radius:16px 16px 0 0}#server{border-radius:0 0 16px 16px;border-width:0 1px 1px}#bits i{width:58px}.sumbit{font-size:16px}.tag{font-size:14px;line-height:1.25;white-space:normal;width:73px}.tag:first-child{text-align:right}
-.bar .in{gap:4px 16px;height:64px}.play .stage{top:64px;height:calc(100svh - 64px)}.bar a:not(.brand){font-size:16px}.bar a[href="download.html"]{padding:8px 14px}.bar .brand{font-size:0;gap:0}.old summary{grid-template-columns:9px 1fr auto}.old summary span{display:none}.inside{padding-left:0}}
+.bar .in{gap:4px 16px;height:64px}.play .stage{top:63px;height:calc(100svh - 63px)}.bar a:not(.brand){font-size:16px}.bar a[href="download.html"]{padding:8px 14px}.bar .brand{font-size:0;gap:0}.old summary{grid-template-columns:9px 1fr auto}.old summary span{display:none}.inside{padding-left:0}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-group(root){animation-duration:.22s}.bar{view-transition-name:bar}

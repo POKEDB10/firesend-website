@@ -41,7 +41,8 @@ const LOOK = {
 async function releasesOf(url, token) {
   if (!url) return null;
   const all = await json(url, token ? { authorization: `Bearer ${token}` } : {});
-  return all.flatMap((r) => r.assets).map((f) => ({ name: f.name, size: f.size, url: f.browser_download_url, sha256: f.digest?.replace('sha256:', '') }));
+  // With a token GitHub also lists drafts, which nobody else can open.
+  return all.filter((r) => !r.draft).flatMap((r) => r.assets).map((f) => ({ name: f.name, size: f.size, url: f.browser_download_url, sha256: f.digest?.replace('sha256:', '') }));
 }
 
 // A file on a host counts only when name and size (and the checksum, where the host tells it) are those of your own file.
@@ -186,6 +187,7 @@ function test() {
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
+  ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
   ok('newest first', newestFirst([{ date: '2026-01-01T10:00' }, { date: '2026-01-01T11:00' }])[0].date.endsWith('11:00'));
   ok('names cannot bring code into the page', !olderHtml([{ title: '<script>', date: '2026-01-01', notes: ['<b>'], files: [] }], hosts).includes('<script>'));
 }

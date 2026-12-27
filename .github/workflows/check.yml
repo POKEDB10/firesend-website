@@ -1,21 +1,24 @@
+# Tries the live site and the install commands on other people's computers: "Run workflow" starts it.
 name: Try it everywhere
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
-  safari:
-    # not macos-26: Safari paints nothing on that machine, not even example.com
+  iphone:
     runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - run: |
-          # that machine asks for less motion, and then the start page rightly shows no story
-          defaults read com.apple.universalaccess reduceMotion || true
-          defaults write com.apple.universalaccess reduceMotion -bool false || sudo defaults write com.apple.universalaccess reduceMotion -bool false || true
-          defaults write com.apple.Accessibility ReduceMotionEnabled -int 0 || true
-          killall cfprefsd || true
+          id=$(xcrun simctl list devices available | grep -E '^ +iPhone 1[5-9]' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$id"
+          time xcrun simctl boot "$id"; time xcrun simctl bootstatus "$id" | tail -3
+          xcrun simctl openurl "$id" https://example.com || true
+          sleep 20
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
-          sleep 3
-          node check.mjs safari http://127.0.0.1:4444 '{"browserName":"safari"}'
+          sleep 5
+          node check.mjs iphone http://127.0.0.1:4444 "{\"browserName\":\"safari\",\"platformName\":\"iOS\",\"safari:useSimulator\":true,\"safari:deviceUDID\":\"$id\"}"
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: safari, path: shots }
+        with: { name: iphone, path: shots }

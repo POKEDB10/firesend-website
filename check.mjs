@@ -12,7 +12,9 @@ async function wd(method, path, body) {
 }
 mkdirSync('shots', { recursive: true });
 let bad = 0;
-const { sessionId, capabilities } = await wd('POST', '/session', { capabilities: { alwaysMatch: JSON.parse(caps) } });
+// a simulated iPhone that has just started often opens Safari too late the first time
+const start = () => wd('POST', '/session', { capabilities: { alwaysMatch: JSON.parse(caps) } });
+const { sessionId, capabilities } = await start().catch((e) => { console.log(e.message); return start(); }).catch((e) => { console.log(e.message); return start(); });
 const s = `/session/${sessionId}`, run = (script) => wd('POST', `${s}/execute/sync`, { script, args: [] });
 const shot = async (file) => writeFileSync(`shots/${name}-${file}.png`, Buffer.from(await wd('GET', `${s}/screenshot`), 'base64'));
 console.log(name, capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
@@ -32,7 +34,8 @@ try {
     // Safari once gave the box of the two pictures twice its height
     const box = page ? 1 : await run('const b = document.getElementById("shots"), [w, h] = getComputedStyle(b).aspectRatio.split("/").map(Number); return document.documentElement.classList.contains("play") ? b.offsetHeight * w / h / b.offsetWidth : 1');
     await wait(1200);
-    const pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)');
+    let pictures, tries = 0;
+    do { if (tries) await wait(1000); pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)'); } while (pictures.length && ++tries < 15);
     const [width, height, copy] = await run('return [innerWidth, innerHeight, document.querySelectorAll("button.copy").length]');
     if (!page) console.log(`     story ${await run('return document.documentElement.classList.contains("play")')}`);
     if (pictures.length || wide.size || Math.abs(box - 1) > .03) bad++;

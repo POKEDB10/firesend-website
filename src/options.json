@@ -1,7 +1,7 @@
 [
- ["--json", "The answer as JSON on standard output. Messages and errors go to standard error."],
+ ["--json", "The answer as JSON on standard output, and no questions. Messages and errors go to standard error."],
  ["-y, --yes", "`rm` and `remove` do not ask."],
- ["-n, --dry-run", "`sync` shows its plan and changes nothing."],
+ ["-n, --dry-run", "`sync`, `put` and `get` show what they would do and change nothing."],
  ["--delete", "`sync` also deletes what the source side does not have."],
  ["--mode <push, pull or twoway>", "Direction of `sync`, where the names do not say it."],
  ["--config <file>", "`sync` reads folders and options from a file."],

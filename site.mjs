@@ -31,7 +31,7 @@ async function rootz(path, body) {
   const r = await fetch(`https://rootz.so/api/${path}`, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), signal: AbortSignal.timeout(300_000),
     headers: { authorization: `Bearer ${process.env.ROOTZ_KEY}`, ...(body && { 'content-type': 'application/json' }) } });
   const a = await r.json().catch(() => ({}));
-  if (!r.ok || a.success === false) throw new Error(`rootz.so answered ${r.status} ${a.error ?? ''}`);
+  if (!r.ok || a.success === false) throw Object.assign(new Error(`rootz.so answered ${r.status} ${a.error ?? ''}`), { refused: r.status === 400 || r.status === 403 || r.status === 404 });
   return a;
 }
 // Rootz tells no checksum. So a file there is fetched once and compared; after that its link is known.
@@ -40,6 +40,17 @@ async function sumOnRootz(id) {
   if (!r.ok) throw new Error(`the storage of rootz.so answered ${r.status}`);
   for await (const part of r.body) hash.update(part);
   return hash.digest('hex');
+}
+// A file Rootz does not hand out (its virus scan can refuse one) gets no link there; the others go on.
+export async function compareOnRootz(releases, found, sum = sumOnRootz, ask = (id) => rootz(`files/download/${id}`)) {
+  for (const f of releases.flatMap((r) => r.files)) for (const x of found.filter((x) => x.name === f.name && x.size === f.size)) {
+    const known = f.links.rootz === x.url;
+    try { x.sha256 = known ? (await ask(x.id), f.sha256) : await sum(x.id); }
+    catch (e) {
+      if (known && !e.refused) { x.sha256 = f.sha256; continue; } // only out of reach just now
+      console.log(`  no Rootz link for ${f.name}: ${e.message}`); found.splice(found.indexOf(x), 1);
+    }
+  }
 }
 // What is on GitHub and not on Rootz: Rootz fetches it itself, into the folder "FireSend".
 export async function copyToRootz(releases, found, call = rootz) {
@@ -98,9 +109,7 @@ async function look(data) {
       console.log(`${h.name}: ${found.length} files`);
       if (h.id === 'rootz') {
         await copyToRootz(data.releases, found);
-        for (const f of data.releases.flatMap((r) => r.files)) for (const x of found) {
-          if (x.name === f.name && x.size === f.size) x.sha256 = f.links.rootz === x.url ? f.sha256 : await sumOnRootz(x.id);
-        }
+        await compareOnRootz(data.releases, found);
       }
       match(data.releases, h.id, found).forEach((n) => console.log(`  ${n}`));
     } catch (e) { console.log(`${h.name}: ${e.message}. Links stay as they are.`); }
@@ -290,6 +299,12 @@ async function test() {
   let found = []; await copyToRootz(one(), found, call);
   ok('a file missing on Rootz is copied from GitHub into the folder', calls.length === 2 && calls[1][1].folderId === '2' && calls[1][1].url === 'https://old' && found[0].url === 'https://rootz.so/d/s' && found[0].size === 5);
   await copyToRootz(one(), found, call); await copyToRootz(one(), [{ name: 'renamed.exe', size: 5 }], call); ok('and only once, even under another name', calls.length === 2);
+  const two = one(); two[0].files.push({ name: 'b.zip', size: 6, sha256: 'bb', links: {} });
+  found = [{ id: 'i', ...at()[0] }, { id: 'j', name: 'b.zip', size: 6, url: 'https://b' }];
+  await compareOnRootz(two, found, async (id) => { if (id === 'i') throw new Error('flagged'); return 'bb'; }); match(two, 'rootz', found);
+  ok('a file Rootz refuses gets no link, the others do', !two[0].files[0].links.rootz && two[0].files[1].links.rootz === 'https://b');
+  const kept = async (refused) => { const l = [{ name: 'b.zip', size: 6, url: 'https://b' }]; await compareOnRootz(two, l, null, async () => { throw Object.assign(new Error('x'), { refused }); }); return l.length; };
+  ok('a link goes when Rootz refuses the file later, not when it is only out of reach', await kept(true) === 0 && await kept(false) === 1);
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');

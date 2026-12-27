@@ -211,9 +211,11 @@ const downloadsMd = (releases, hosts) => releases.map((r, i) => `## ${r.title}${
 const GUIDES = ['gui', 'cli', 'commands', 'mcp', 'tools', 'download'];
 const MENU = [['features.html', 'Features'], ['cli.html', 'Terminal', 'wide'], ['mcp.html', 'AI assistants', 'wide'], ['help.html', 'Help'], ['download.html', 'Download']];
 // which page for assistants says the same as a page for people
+// A new version appears when its files can be fetched: until its links are found, everything goes on with the one before.
+const ready = (releases) => { const from = releases.findIndex((r) => r.files.length && r.files.every((f) => f.links.github && !f.gone?.includes('github'))); return releases.slice(Math.max(from, 0)); };
 const TWIN = { 'index.html': '', 'features.html': '/gui', 'help.html': '/gui', 'cli.html': '/cli', 'mcp.html': '/mcp', 'download.html': '/download' };
 function build(data) {
-  const [latest, ...older] = newestFirst(data.releases), setup = latest.files.find((f) => kindOf(f.name) === 'setup') ?? latest.files[0];
+  const [latest, ...older] = ready(newestFirst(data.releases)), setup = latest.files.find((f) => kindOf(f.name) === 'setup') ?? latest.files[0];
   const tools = JSON.parse(read('src', 'tools.json')), errors = JSON.parse(read('src', 'errors.json')), options = JSON.parse(read('src', 'options.json'));
   const fill = {
     latest: () => latestHtml(latest, data.hosts), older: () => olderHtml(older, data.hosts), title: () => esc(latest.title), version: () => esc(latest.version), date: () => day(latest.date),
@@ -294,7 +296,7 @@ ${text.slice(cut + 1).trim()}
   for (const f of readdirSync(join(here, 'src', 'img'))) copyFileSync(join(here, 'src', 'img', f), join(here, 'public', 'img', f));
   // Pictures may stay in the browser for a week (Cloudflare reads this file).
   writeFileSync(join(here, 'public', '_headers'), '/img/*\n  Cache-Control: public, max-age=604800\n');
-  console.log(`built: public/ (${data.releases.length} versions, newest: ${latest.title})`);
+  console.log(`built: public/ (${older.length + 1} versions, newest: ${latest.title}${older.length + 1 < data.releases.length ? '; NOT YET SHOWN, no links: ' + newestFirst(data.releases)[0].title : ''})`);
 }
 
 async function test() {
@@ -326,6 +328,7 @@ async function test() {
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
+  { const f = (link) => ({ files: [{ links: link ? { github: link } : {} }] }), a = f(''), b = f('https://x'); ok('a version without links waits', ready([a, b]).length === 1 && ready([b, a]).length === 2 && ready([a]).length === 1); }
   ok('newest first', newestFirst([{ date: '2026-01-01T10:00' }, { date: '2026-01-01T11:00' }])[0].date.endsWith('11:00'));
   ok('names cannot bring code into the page', !olderHtml([{ title: '<script>', date: '2026-01-01', notes: ['<b>'], files: [] }], hosts).includes('<script>'));
 

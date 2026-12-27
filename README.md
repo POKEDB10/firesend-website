@@ -14,7 +14,7 @@ Plain files, no packages. `public/` is the finished site. `site.mjs` builds it (
 ## A new version
 1. `node site.mjs add "Name" <files>`, then write what is new under `notes` in `releases.json`.
 2. Attach the same files, with the same names, to a GitHub release. Rootz gets its copy from there.
-3. `node site.mjs fetch` (GitHub does this for you every 6 hours, see below).
+3. GitHub looks for the files after each push and every 6 hours (`node site.mjs fetch`). Until it has found them the site goes on with the version before.
 
 The button on the start page starts the download at once, so it uses GitHub, which gives the file itself (`directButton` in `site.mjs`).
 On the download page the order under `hosts` in `releases.json` decides which place the button uses. The others are shown as backups.

@@ -52,14 +52,16 @@ export async function compareOnRootz(releases, found, sum = sumOnRootz, ask = (i
     }
   }
 }
+const folderOnRootz = async (call = rootz) => (await call('folders/list?parentId=null&limit=200')).data.find((x) => /^firesend$/i.test(x.name));
 // What is on GitHub and not on Rootz: Rootz fetches it itself, into the folder "FireSend".
 export async function copyToRootz(releases, found, call = rootz) {
   const missing = releases.flatMap((r) => r.files).filter((f) => f.links.github && !found.some((x) => x.name === f.name || x.size === f.size));
   if (!missing.length) return;
-  const folder = (await call('folders/list?parentId=null&limit=200')).data.find((x) => /^firesend$/i.test(x.name));
+  const folder = await folderOnRootz(call);
   if (!folder) return console.log('  Rootz: there is no folder "FireSend", so nothing was copied');
   for (const f of missing) {
-    const { data } = await call('files/remote-upload', { url: f.links.github, folderId: folder.id });
+    const { data } = await call('files/remote-upload', { url: f.links.github, folderId: folder.id }).catch((e) => { console.log(`  not copied to Rootz: ${f.name}: ${e.message}`); return {}; });
+    if (!data) continue;
     console.log(`  copied to Rootz: ${data.name}`);
     found.push({ id: data.id, name: data.name, size: Number(data.size), url: `https://rootz.so/d/${data.shortId}` });
   }
@@ -68,12 +70,15 @@ export async function copyToRootz(releases, found, call = rootz) {
 const LOOK = {
   async rootz() {
     if (!process.env.ROOTZ_KEY) return null;
-    const found = [];
-    for (let page = 1, pages = 1; page <= pages; page++) {
-      const a = await rootz(`files/list?limit=200&includeFolders=false&page=${page}`);
-      found.push(...a.data.map((f) => ({ id: f.id, name: f.name, size: Number(f.size), url: `https://rootz.so/d/${f.short_id}` })));
-      pages = a.pagination?.totalPages ?? 1;
+    const found = [], folder = await folderOnRootz();
+    for (const where of ['', ...(folder ? [`&folderId=${folder.id}`] : [])]) { // without it only files outside folders are listed
+      for (let page = 1, pages = 1; page <= pages; page++) {
+        const a = await rootz(`files/list?limit=200&includeFolders=false&page=${page}${where}`);
+        for (const f of a.data) if (!found.some((x) => x.id === f.id)) found.push({ id: f.id, name: f.name, size: Number(f.size), url: `https://rootz.so/d/${f.short_id}` });
+        pages = a.pagination?.totalPages ?? 1;
+      }
     }
+    console.log(`Rootz has: ${found.map((f) => f.name).filter((n) => n.startsWith('FireSend-')).join(' ')}`);
     return found;
   },
   // no repo given: the one this folder lies in (GitHub sets the variable)
@@ -299,6 +304,11 @@ async function test() {
   let found = []; await copyToRootz(one(), found, call);
   ok('a file missing on Rootz is copied from GitHub into the folder', calls.length === 2 && calls[1][1].folderId === '2' && calls[1][1].url === 'https://old' && found[0].url === 'https://rootz.so/d/s' && found[0].size === 5);
   await copyToRootz(one(), found, call); await copyToRootz(one(), [{ name: 'renamed.exe', size: 5 }], call); ok('and only once, even under another name', calls.length === 2);
+  const seen = []; await copyToRootz([...one(), { files: [{ name: 'b.zip', size: 6, links: { github: 'https://b' } }] }], seen, async (path, body) => {
+    if (body?.url === 'https://old') throw new Error('flagged');
+    return { data: body ? { id: 'j', name: 'b.zip', size: 6, shortId: 'b' } : [{ name: 'FireSend', id: '2' }] };
+  });
+  ok('a file Rootz does not take does not stop the next one', seen.length === 1 && seen[0].name === 'b.zip');
   const two = one(); two[0].files.push({ name: 'b.zip', size: 6, sha256: 'bb', links: {} });
   found = [{ id: 'i', ...at()[0] }, { id: 'j', name: 'b.zip', size: 6, url: 'https://b' }];
   await compareOnRootz(two, found, async (id) => { if (id === 'i') throw new Error('flagged'); return 'bb'; }); match(two, 'rootz', found);

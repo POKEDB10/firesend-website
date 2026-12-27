@@ -1,7 +1,8 @@
 // The whole website in one script, no packages needed (Node 20 or newer).
 //   node site.mjs                                build the pages into public/
 //   node site.mjs add "Test release 7" <files>   put a new version on the list (size and checksum are read from your files)
-//   node site.mjs fetch                          look for the files on Rootz and GitHub, then build
+//   node site.mjs fetch                          look for the files on GitHub, copy missing ones to Rootz, then build
+//   node site.mjs tell                           tell Bing and other search engines that the pages changed
 //   node site.mjs test                           check this script itself
 import { createHash } from 'node:crypto';
 import { copyFileSync, createReadStream, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -15,6 +16,8 @@ const day = (d) => new Date(d.slice(0, 10)).toLocaleDateString('en-GB', { day: '
 const kindOf = (name) => (/setup.*\.exe$/i.test(name) ? 'setup' : /cli-linux.*\.tar\.gz$/i.test(name) ? 'cliLinux' : /cli\.zip$/i.test(name) ? 'cli' : /\.zip$/i.test(name) ? 'portable' : 'other');
 const GLIBC = '2.34'; // the oldest C library the Linux file runs with, as tools/build-linux-cli.sh says
 const SITE = 'https://firesend.pokedb.site', AI = 'https://ai.pokedb.site/firesend';
+// Not a secret: search engines find it at SITE/<key>.txt and so know that the message comes from this site.
+const INDEXNOW = 'f1e5e4d0c4b84a6a9d0e6a7be2c93d15';
 const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date));
 
 /* ---------- the hosts ---------- */
@@ -24,15 +27,40 @@ async function json(url, headers = {}) {
   if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status}`);
   return r.json();
 }
+async function rootz(path, body) {
+  const r = await fetch(`https://rootz.so/api/${path}`, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), signal: AbortSignal.timeout(300_000),
+    headers: { authorization: `Bearer ${process.env.ROOTZ_KEY}`, ...(body && { 'content-type': 'application/json' }) } });
+  const a = await r.json().catch(() => ({}));
+  if (!r.ok || a.success === false) throw new Error(`rootz.so answered ${r.status} ${a.error ?? ''}`);
+  return a;
+}
+// Rootz tells no checksum. So a file there is fetched once and compared; after that its link is known.
+async function sumOnRootz(id) {
+  const { data } = await rootz(`files/download/${id}`), hash = createHash('sha256'), r = await fetch(data.url, { signal: AbortSignal.timeout(300_000) });
+  if (!r.ok) throw new Error(`the storage of rootz.so answered ${r.status}`);
+  for await (const part of r.body) hash.update(part);
+  return hash.digest('hex');
+}
+// What is on GitHub and not on Rootz: Rootz fetches it itself, into the folder "FireSend".
+export async function copyToRootz(releases, found, call = rootz) {
+  const missing = releases.flatMap((r) => r.files).filter((f) => f.links.github && !found.some((x) => x.name === f.name || x.size === f.size));
+  if (!missing.length) return;
+  const folder = (await call('folders/list?parentId=null&limit=200')).data.find((x) => /^firesend$/i.test(x.name));
+  if (!folder) return console.log('  Rootz: there is no folder "FireSend", so nothing was copied');
+  for (const f of missing) {
+    const { data } = await call('files/remote-upload', { url: f.links.github, folderId: folder.id });
+    console.log(`  copied to Rootz: ${data.name}`);
+    found.push({ id: data.id, name: data.name, size: Number(data.size), url: `https://rootz.so/d/${data.shortId}` });
+  }
+}
 // Each one lists what lies there: [{ name, size, url, sha256? }]. null = not set up.
 const LOOK = {
   async rootz() {
-    const key = process.env.ROOTZ_KEY;
-    if (!key) return null;
+    if (!process.env.ROOTZ_KEY) return null;
     const found = [];
     for (let page = 1, pages = 1; page <= pages; page++) {
-      const a = await json(`https://rootz.so/api/files/list?limit=200&includeFolders=false&page=${page}`, { authorization: `Bearer ${key}` });
-      found.push(...a.data.map((f) => ({ name: f.name, size: Number(f.size), url: `https://rootz.so/d/${f.short_id}` })));
+      const a = await rootz(`files/list?limit=200&includeFolders=false&page=${page}`);
+      found.push(...a.data.map((f) => ({ id: f.id, name: f.name, size: Number(f.size), url: `https://rootz.so/d/${f.short_id}` })));
       pages = a.pagination?.totalPages ?? 1;
     }
     return found;
@@ -63,14 +91,20 @@ export function match(releases, host, found) {
 }
 
 async function look(data) {
-  await Promise.all(data.hosts.map(async (h) => {
+  for (const h of [...data.hosts].reverse()) { // GitHub first: Rootz copies from there
     try {
       const found = await LOOK[h.id]?.(h);
-      if (!found) return console.log(`${h.name}: not set up, links stay as they are`);
+      if (!found) { console.log(`${h.name}: not set up, links stay as they are`); continue; }
       console.log(`${h.name}: ${found.length} files`);
+      if (h.id === 'rootz') {
+        await copyToRootz(data.releases, found);
+        for (const f of data.releases.flatMap((r) => r.files)) for (const x of found) {
+          if (x.name === f.name && x.size === f.size) x.sha256 = f.links.rootz === x.url ? f.sha256 : await sumOnRootz(x.id);
+        }
+      }
       match(data.releases, h.id, found).forEach((n) => console.log(`  ${n}`));
     } catch (e) { console.log(`${h.name}: ${e.message}. Links stay as they are.`); }
-  }));
+  }
   // A link that is certainly dead (404 or 410) is hidden until it works again.
   const files = data.releases.flatMap((r) => r.files);
   for (const f of files) f.gone = [];
@@ -78,6 +112,17 @@ async function look(data) {
     const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (r?.status === 404 || r?.status === 410) { f.gone.push(host); console.log(`  gone: ${f.name} on ${host}`); }
   })));
+}
+
+/* ---------- search engines ---------- */
+
+const PAGES = () => Object.keys(TWIN).map((f) => `${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}`);
+// Bing (which also feeds ChatGPT, Copilot and DuckDuckGo), Yandex, Seznam and Naver. Google does not take part.
+async function tell() {
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({ host: new URL(SITE).host, key: INDEXNOW, urlList: PAGES() }) });
+  console.log(`IndexNow answered ${r.status} (200 and 202 are good)`);
+  if (!r.ok) process.exitCode = 1;
 }
 
 /* ---------- a new version ---------- */
@@ -167,6 +212,10 @@ function build(data) {
   const picture = (name, alt, how) => `<picture><source media="(max-width:759px),(orientation:portrait) and (max-width:1100px)" srcset="img/${name}-m.webp" width="2460" height="1620"><img src="img/${name}-1840.webp" srcset="img/${name}-1840.webp 1840w, img/${name}-3840.webp 3840w" sizes="(max-width:1240px) 90vw, 1200px" width="3840" height="2400" alt="${alt}" ${how}></picture>`;
   const put = (s) => s.replace(/\{\{(pic|shot) (\w+) \| ([^}]+)\}\}/g, (all, how, name, alt) => (how === 'pic' ? picture(name, alt, 'decoding="async" fetchpriority="low"') : `<a class="shot" href="img/${name}-3840.webp" title="Open in full size">${picture(name, alt, 'loading="lazy"')}</a>`))
     .replace(/\{\{(\w+)\}\}/g, (all, k) => { if (!fill[k]) throw new Error(`unknown word ${all}`); return fill[k](); });
+  // What a search engine should know, in its own words (schema.org)
+  const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'FireSend', url: `${SITE}/`, description: 'Free, fast SFTP client: an app for Windows, a command line for Windows and Linux, and an MCP server for AI assistants.',
+    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11, Linux (command line)', softwareVersion: latest.version, dateModified: latest.date.slice(0, 10), downloadUrl: `${SITE}/download`, softwareHelp: `${SITE}/help`,
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: `${SITE}/img/icon.png` };
   const css = read('src', 'style.css').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, ''), js = read('src', 'site.js');
   const nav = (here) => MENU.map(([h, t, c]) => `<a href="${h}"${c ? ` class="${c}"` : ''}${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   mkdirSync(join(here, 'public', 'img'), { recursive: true });
@@ -183,12 +232,13 @@ function build(data) {
 <meta charset="utf-8">
 <title>${title}</title>
 <meta name="description" content="${about}">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${about}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:site_name" content="FireSend"><meta property="og:type" content="website"><meta property="og:image" content="${SITE}/img/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f0592a">
 <link rel="icon" href="img/icon.png">
 ${file in TWIN ? `<link rel="canonical" href="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">
-<link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants">` : ''}
+<link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants"><meta property="og:url" content="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">` : ''}
+${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(facts).replaceAll('<', '\\u003c')}</script>` : ''}
 <script>if(!localStorage.getItem('still')&&matchMedia('not all and (max-height:479px) and (orientation:landscape)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('play')</script>
 <style>${css}</style>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
@@ -217,7 +267,8 @@ ${text.slice(cut + 1).trim()}
     writeFileSync(join(here, 'public', f), text);
   }
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-  writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(TWIN).map((f) => `<url><loc>${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES().map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(here, 'public', `${INDEXNOW}.txt`), INDEXNOW);
   rmSync(join(here, 'public', '_redirects'), { force: true }); // worker.js does this now
   for (const f of readdirSync(join(here, 'src', 'img'))) copyFileSync(join(here, 'src', 'img', f), join(here, 'public', 'img', f));
   // Pictures may stay in the browser for a week (Cloudflare reads this file).
@@ -235,6 +286,10 @@ async function test() {
   r = one(); match(r, 'github', at({ url: 'javascript:x' })); ok('only https links', !r[0].files[0].links.github);
   r = one(); match(r, 'github', []); ok('a file that is no longer there loses its link', !r[0].files[0].links.github);
   r = one(); match(r, 'rootz', at()); ok('the other hosts keep theirs', r[0].files[0].links.github === 'https://old');
+  const calls = [], call = async (path, body) => { calls.push([path.split('?')[0], body]); return { data: body ? { id: 'i', name: 'FireSend-a-setup.exe', size: '5', shortId: 's' } : [{ name: 'other', id: '1' }, { name: 'FireSend', id: '2' }] }; };
+  let found = []; await copyToRootz(one(), found, call);
+  ok('a file missing on Rootz is copied from GitHub into the folder', calls.length === 2 && calls[1][1].folderId === '2' && calls[1][1].url === 'https://old' && found[0].url === 'https://rootz.so/d/s' && found[0].size === 5);
+  await copyToRootz(one(), found, call); await copyToRootz(one(), [{ name: 'renamed.exe', size: 5 }], call); ok('and only once, even under another name', calls.length === 2);
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
@@ -262,11 +317,12 @@ async function test() {
 
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'test') await test();
+else if (cmd === 'tell') await tell();
 else {
   const data = JSON.parse(read('releases.json'));
   if (cmd === 'add') await add(data, args[0], args.slice(1));
   else if (cmd === 'fetch') await look(data);
-  else if (cmd) throw new Error(`unknown: ${cmd}. Use add, fetch, test or nothing.`);
+  else if (cmd) throw new Error(`unknown: ${cmd}. Use add, fetch, tell, test or nothing.`);
   if (cmd) writeFileSync(LIST, JSON.stringify(data, null, 2) + '\n');
   build(data);
 }

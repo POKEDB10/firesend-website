@@ -32,3 +32,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Download links"
           git push
+      # Cloudflare needs a minute to put a change online.
+      - name: Tell the search engines
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        run: sleep 100 && node site.mjs tell

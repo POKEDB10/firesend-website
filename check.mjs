@@ -12,7 +12,9 @@ async function wd(method, path, body) {
 }
 mkdirSync('shots', { recursive: true });
 let bad = 0;
-const { sessionId, capabilities } = await wd('POST', '/session', { capabilities: { alwaysMatch: JSON.parse(caps) } });
+// a simulated iPhone that has just started often opens Safari too late the first time
+const start = () => wd('POST', '/session', { capabilities: { alwaysMatch: JSON.parse(caps) } });
+const { sessionId, capabilities } = await start().catch((e) => { console.log(e.message); return start(); }).catch((e) => { console.log(e.message); return start(); });
 const s = `/session/${sessionId}`, run = (script) => wd('POST', `${s}/execute/sync`, { script, args: [] });
 const shot = async (file) => writeFileSync(`shots/${name}-${file}.png`, Buffer.from(await wd('GET', `${s}/screenshot`), 'base64'));
 console.log(name, capabilities.browserName, capabilities.browserVersion, capabilities.platformName);

@@ -80,6 +80,8 @@ jobs:
           id=$(xcrun simctl list devices available | grep -E '^ +iPhone 1[5-9]' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl list devices available | grep "$id"
           time xcrun simctl boot "$id"; time xcrun simctl bootstatus "$id" | tail -3
+          xcrun simctl openurl "$id" https://example.com || true
+          sleep 20
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
           sleep 5

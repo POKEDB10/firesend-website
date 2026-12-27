@@ -28,7 +28,7 @@ The app the assistant runs in must be started again after the setup. Before the 
 
 ## What you may do
 
-The user sets this for each server. `firesend_list_profiles` shows it as `mcp_policy.accessMode`.
+The user sets this for each server, or "read only" for all of them at once (in the app, or with `firesend mcp access read-only`). `firesend_list_profiles` shows what counts as `mcp_policy.accessMode`. With "read only" for all, tools that change something on this computer are refused too. Never try to turn it off yourself: `firesend mcp access read-write` is for the user to type, and is refused from a script.
 
 | accessMode | You can |
 |---|---|

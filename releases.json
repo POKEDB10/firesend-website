@@ -25,7 +25,8 @@
           "size": 18497775,
           "sha256": "2a48d06967b79652fcf7b7e2647533b98baf2e039b6fa6bf2c58b64667937c80",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-setup.exe"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-setup.exe",
+            "rootz": "https://rootz.so/d/rTTk0"
           },
           "gone": []
         },
@@ -34,7 +35,8 @@
           "size": 23005147,
           "sha256": "16e340179052fe902b8523823cfbce4ca4ef4dc8b13cb3747faede59064b92cf",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-portable.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-portable.zip",
+            "rootz": "https://rootz.so/d/28BZIm"
           },
           "gone": []
         },
@@ -43,7 +45,8 @@
           "size": 7824849,
           "sha256": "063f302e56d66446f3fd832a3ae72058e473365657e3f5c20ed177537bb418b9",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli.zip",
+            "rootz": "https://rootz.so/d/vVKXQ"
           },
           "gone": []
         },
@@ -52,7 +55,8 @@
           "size": 8768567,
           "sha256": "82d6a231257b3bf7acc3545c7ac2db56a3b337f7dfa5d02fa27db382d689f872",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli-linux-x64.tar.gz"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli-linux-x64.tar.gz",
+            "rootz": "https://rootz.so/d/19jmTo"
           },
           "gone": []
         }

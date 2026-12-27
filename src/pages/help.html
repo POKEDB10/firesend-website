@@ -1,0 +1,21 @@
+Help with FireSend | Install FireSend, connect to your first server, update it, repair it or remove it, and use the command line.
+<section class="flame top"><div class="in say"><h1>Help</h1><p>From the download to your first file, and what to do later.</p></div></section>
+<section><div class="in doc"><nav class="side" aria-label="On this page"><a href="#start">First steps</a><a href="#update">Update</a><a href="#repair">Repair</a><a href="#remove">Remove</a><a href="#silent">Without a window</a><a href="#ftp">FTP</a><a href="#cli">Command line</a></nav><div>
+<article id="start"><h2>From the download to your first file</h2><p>You need the address of your server, a user name, and a password or an SSH key. Your hosting company shows them on its page, often under "SFTP" or "SSH".</p>
+<ol class="steps">
+<li><div><h3>Start the file you downloaded</h3><p>FireSend is not signed yet, so Windows may show "Windows protected your PC". Check first that you have <a href="download.html">the right file</a>. Then choose "More info" and "Run anyway".</p></div></li>
+<li><div><h3>Press Install</h3><p>The setup shows each step and offers to open FireSend at the end. If your PC lacks Microsoft WebView2, it fetches that too.</p></div></li>
+<li><div><h3>Enter your server</h3><p>The port is usually 22. Game panels often use another one, shown next to the address.</p><div class="shot"><img src="img/connect.webp" width="1200" height="929" loading="lazy" alt="Form with server address, user name, port and password"></div></div></li>
+<li><div><h3>Trust the server once</h3><p>If your hosting company publishes the key, compare it. FireSend remembers it and warns you if it ever changes.</p><div class="shot"><img src="img/trust.webp" width="1000" height="441" loading="lazy" alt="Question whether to trust the key of the server"></div></div></li>
+<li><div><h3>Drag your files across</h3><p>From the left list to the right one, or straight from Windows Explorer.</p></div></li></ol></article>
+<article id="update"><h2>Update</h2><p>FireSend looks for a new version when it starts and asks before it installs one. You can also run a newer setup over the old one. Your servers and settings stay.</p></article>
+<article id="repair"><h2>Repair</h2><p>Run the setup again. It sees that FireSend is installed and offers Repair, Reinstall and Uninstall. Repair puts back the program files and leaves your servers alone.</p></article>
+<article id="remove"><h2>Remove</h2><p>In Windows under Settings, Apps, or with the setup. The box "Also delete my saved servers, passwords, settings and history" is ticked. Untick it if you want to keep them. Files you downloaded always stay.</p></article>
+<article id="silent"><h2>Install without a window</h2><p>Start the setup with <code>/S</code>. It stops with an error, and changes nothing, while a FireSend with unsaved text is open.</p></article>
+<article id="ftp"><h2>Does it work with FTP?</h2><p>Not yet. FireSend speaks SFTP, the file transfer that comes with SSH. FTP, FTPS, WebDAV and S3 are being built.</p></article>
+<article id="cli"><h2>Command line</h2><p>The setup also installs <code>firesend.exe</code>. It uses the servers you saved in the app. Run it from the folder FireSend is installed in, or add that folder to your path.</p>
+<div class="code"><pre>firesend profiles
+firesend ls /var/www --profile "My server"
+firesend put site.zip /var/www --profile "My server"
+firesend sync .\site /var/www --profile "My server" --dry-run</pre><button class="copy" type="button">Copy</button></div></article>
+</div></div></section>

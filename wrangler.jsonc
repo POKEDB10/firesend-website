@@ -1,0 +1,6 @@
+// Cloudflare reads this: which folder to show, and which page when an address does not exist.
+{
+  "name": "firesend",
+  "compatibility_date": "2026-12-25",
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
+}

@@ -1,0 +1,24 @@
+How FireSend works | What FireSend does between your click and the finished file: connections, checks, passwords.
+<section class="flame top"><div class="in split"><div class="say"><h1>How FireSend works</h1>
+<p>Over a long distance, one connection spends most of its time waiting for answers. So FireSend cuts files from 64 MiB on into pieces and sends them over six.</p><p>It adds more, up to sixteen, as long as that helps. A server that allows only one connection gets only one.</p></div>
+<div class="card lanes coal"><div class="pick row" role="group" aria-label="Number of connections"><button type="button" data-n="1">1 connection</button><button type="button" data-n="4">4</button><button type="button" data-n="6" aria-pressed="true">6</button></div>
+<div class="wire"><div class="end">Your PC</div><div id="wire" aria-hidden="true"><div class="lane on"><i></i></div><div class="lane on"><i></i></div><div class="lane on"><i></i></div><div class="lane on"><i></i></div><div class="lane on"><i></i></div><div class="lane on"><i></i></div></div><div class="end">Server</div></div>
+<div class="bars" id="race"><div class="bar1"><span>Download of 1 GiB<b>11.7 s</b></span><i class=hot style="width:20.2%" data-s="11.7"></i></div><div class="bar1"><span>Upload of 1 GiB<b>14.2 s</b></span><i class=hot style="width:24.6%" data-s="14.2"></i></div></div>
+<small>Measured on Windows with a test server 100 ms away, median of the runs. The times for one connection come from an earlier FireSend that had no more.</small></div></div></section>
+<section><div class="in"><div class="lead"><h2>From your click to the finished file</h2><p>The same six steps in both directions.</p></div><div class="trip" id="trip">
+<ol class="steps">
+<li><div><h3>The server shows its key</h3><p>FireSend looks at it before it sends your password. An unknown key is a question to you. A changed key is a warning, and nothing is sent.</p></div></li>
+<li><div><h3>The file gets a temporary name</h3><p>The old file on the other side stays as it is while the new one arrives.</p></div></li>
+<li><div><h3>The pieces travel</h3><p>You see speed, progress and the time left. You can pause, or set a limit.</p></div></li>
+<li><div><h3>The line drops? It goes on from there</h3><p>FireSend signs in again and continues. An upload continues only if the part on the server still matches your file. Otherwise it starts over.</p></div></li>
+<li><div><h3>Both sides are compared</h3><p>With a SHA-256 checksum where the server runs commands. Elsewhere by size, and big split files also by reading parts back.</p></div></li>
+<li><div><h3>The file gets its real name</h3><p>Only now does it replace the old one.</p></div></li></ol>
+<aside aria-hidden="true"><b id="t-title">Is this the right server?</b><div class="place"><h3>Your PC</h3><div class="f"><span>site.zip</span></div></div><div class="track"><i id="t-part" style="transform:scaleX(0)"></i></div><div class="place"><h3>Server</h3><div class="f" id="t-new"><span id="t-name">Key known</span></div><div class="f" id="t-old"><span>site.zip, old</span></div></div></aside>
+</div></div></section>
+<section class="coal"><div class="in"><div class="lead"><h2>Your server and your data</h2></div><div class="two">
+<div class="card"><h3>Passwords and keys</h3><p>They are kept in the password store of Windows, not in a file of FireSend. A backup of your settings never contains them.</p></div>
+<div class="card"><h3>No usage data</h3><p>FireSend talks to your servers, looks for its own updates and opens the web addresses you give it. It does not report what you do.</p></div>
+<div class="card"><h3>Game panels</h3><p>Some panels type every command into the console of the running game. FireSend asks a server once, with one harmless <code>echo</code>, and sends no more commands if it can't run them.</p></div>
+<div class="card"><h3>AI assistants</h3><p>An assistant sees a server only after you allow it, for each one: not at all, reading, or more. You choose the folder on your PC that it may use.</p></div>
+</div></div></section>
+<section class="flame top lit end1"><div class="in"><h2>See it on your own line</h2><a class="btn dark" href="download.html">Download for Windows</a></div>{{fire}}</section>

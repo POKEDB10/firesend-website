@@ -1,0 +1,169 @@
+{
+  "hosts": [
+    {
+      "id": "rootz",
+      "name": "Rootz"
+    },
+    {
+      "id": "github",
+      "name": "GitHub"
+    }
+  ],
+  "releases": [
+    {
+      "title": "Test release 6",
+      "version": "0.3.1",
+      "date": "2026-12-27T11:01",
+      "notes": [
+        "The setup finds an installed FireSend and offers Update, Repair, Reinstall and Uninstall",
+        "It shows what it is doing, and puts the old version back if something goes wrong",
+        "An unknown server key is a question, no longer an error",
+        "No more commands in the console of a game server",
+        "Settings and Stats are pages, and everything grows with a big window"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test6-2026-12-27-setup.exe",
+          "size": 18688649,
+          "sha256": "153d2b73e93d3f72f4024011bc6b6c5761393853b5b7c74c34358841ab5164ce",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test6-2026-12-27-portable.zip",
+          "size": 23292303,
+          "sha256": "8a0cbae3524b6e38040fdefad49c6633ab1f55e127fd1539f463c4f48ad8e35b",
+          "links": {},
+          "gone": []
+        }
+      ]
+    },
+    {
+      "title": "Test release 5",
+      "version": "0.3.1",
+      "date": "2026-12-26T18:56",
+      "notes": [
+        "Files open in a window of their own, with tabs",
+        "Big downloads over long distances are faster, over up to 16 connections",
+        "Speeds in MB/s, sizes in the letters of your language",
+        "The window can be as small as 820 x 540"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test5-2026-12-26-setup.exe",
+          "size": 39662844,
+          "sha256": "fa69b3817647de63d0ecde1ea8033e5bc1c06e14c3df1c24fdd588c88633bd6c",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test5-2026-12-26-portable.zip",
+          "size": 33139434,
+          "sha256": "52b77983a99cea0f3747d25a2e4cb9cb2b4fc72c855bb02d1c58cf11ab5bb7f4",
+          "links": {},
+          "gone": []
+        }
+      ]
+    },
+    {
+      "title": "Test release 4",
+      "version": "0.3.1",
+      "date": "2026-12-26T08:17",
+      "notes": [
+        "Six connections for a big file instead of four",
+        "Many small files come down together, also in a sync"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test4-2026-12-26-setup.exe",
+          "size": 39449824,
+          "sha256": "e86010d4dc57da4d61eeacd8698d06c021a5d832b9b5088209074b300dccce53",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test4-2026-12-26-portable.zip",
+          "size": 32905748,
+          "sha256": "1370b2356b55669cfd20b97ccba5bf5828fce23f10991214defea95963fd34e4",
+          "links": {},
+          "gone": []
+        }
+      ]
+    },
+    {
+      "title": "Test release 3",
+      "version": "0.3.1",
+      "date": "2026-12-26T02:20",
+      "notes": [
+        "A big file travels over several connections at once",
+        "The command line and the assistant server are faster"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test3-2026-12-26-setup.exe",
+          "size": 39426477,
+          "sha256": "85824b64d4ca5de07b6203615d92c8bfc0da5a5cd6c95c9ec286e9b8e7562166",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test3-2026-12-26-portable.zip",
+          "size": 34378542,
+          "sha256": "0350bf42680e26ef5d3f54852d07dcbf6daa9ecd15c4a455af839a9d21f95ee2",
+          "links": {},
+          "gone": []
+        }
+      ]
+    },
+    {
+      "title": "Test release 2",
+      "version": "0.3.1",
+      "date": "2026-12-25T15:45",
+      "notes": [
+        "Jump hosts and key files work for every login",
+        "Deleting on this PC goes to the Recycle Bin",
+        "A backup can be loaded again"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test2-2026-12-25-setup.exe",
+          "size": 38894561,
+          "sha256": "3af476986f7267ecf4f073bff46f02753221f9b82f2fea4ed6d3a4466588634a",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test2-2026-12-25-portable.zip",
+          "size": 32201688,
+          "sha256": "db483a49047477de0cb59db227345519063ef929d2f88b4f45daba6bc9191b42",
+          "links": {},
+          "gone": []
+        }
+      ]
+    },
+    {
+      "title": "Test release 1",
+      "version": "0.3.1",
+      "date": "2026-12-25T11:31",
+      "notes": [
+        "The first test release"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test-2026-12-25-setup.exe",
+          "size": 38463264,
+          "sha256": "f223f5ba1c978fe649d3b9f558de8a4dbc592085400a279f74d8aee94a33a7bd",
+          "links": {},
+          "gone": []
+        },
+        {
+          "name": "FireSend-test-2026-12-25-portable.zip",
+          "size": 33414791,
+          "sha256": "cb3f3c6ead5ae7d55d5dc687576d9efeebfffc9c0be04bb6e1bff57eb0548a56",
+          "links": {},
+          "gone": []
+        }
+      ]
+    }
+  ]
+}

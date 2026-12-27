@@ -1,0 +1,34 @@
+# Looks for the downloads on Rootz and GitHub and saves the links in releases.json.
+# Cloudflare sees the change and builds the site. Runs after every change, for every release, every 6 hours, and with the "Run workflow" button.
+name: Download links
+on:
+  push:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency: links
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node site.mjs test
+      - run: node site.mjs fetch
+        env:
+          ROOTZ_KEY: ${{ secrets.ROOTZ_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save the links if they changed
+        run: |
+          git add releases.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Download links"
+          git push

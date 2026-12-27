@@ -13,12 +13,13 @@ The Windows app brings its own copy: `%LOCALAPPDATA%\FireSend Desktop\firesend.e
 
 - In the Windows app: under Settings, Advanced, "AI assistants (MCP)", "Set up an app".
 - `firesend mcp install claude` (Claude Desktop), or `cursor`, `windsurf`, `vscode`, `copilot`, `antigravity`
-- Claude Code: `claude mcp add firesend -- firesend mcp --stdio`
-- Codex: `codex mcp add firesend -- firesend mcp --stdio`
-- By hand; if the program does not find `firesend`, give the full path (VS Code uses the key `servers` and needs `"type": "stdio"`):
+- Claude Code, in PowerShell: `claude mcp add firesend '--' (Get-Command firesend).Source mcp --stdio`
+- Claude Code, on Linux: `claude mcp add firesend -- "$(command -v firesend)" mcp --stdio`
+- Codex: the same lines with `codex` instead of `claude`
+- By hand; give the full path of the program as `command`, so that no other file named `firesend` can be started in its place (VS Code uses the key `servers` and needs `"type": "stdio"`):
 
 ```json
-{ "mcpServers": { "firesend": { "command": "firesend", "args": ["mcp", "--stdio"] } } }
+{ "mcpServers": { "firesend": { "command": "/home/mia/.local/bin/firesend", "args": ["mcp", "--stdio"] } } }
 ```
 
 - Over HTTP: `firesend mcp --http 127.0.0.1:41920`, POST JSON-RPC to `/mcp` with `Content-Type: application/json` and `Authorization: Bearer TOKEN`. TOKEN comes from the variable `FIRESEND_MCP_TOKEN` or the file named in `FIRESEND_MCP_TOKEN_FILE`; with neither, a random one is printed to standard error. Only this PC can reach it.

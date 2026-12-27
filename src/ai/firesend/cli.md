@@ -1,80 +1,66 @@
-# FireSend command line
+# firesend: the command
 
-> `firesend` for Windows and Linux: list, download, upload, sync, copy between servers, delete, over SFTP. Version {{version}}. Version for people: {{site}}/cli
+Version {{version}}. Windows and Linux (x86_64, glibc {{glibc}} or newer).
 
-## Install or update
+## Rules that hold for every command
+
+1. Write the server's name and a colon before a path on the server: `web:/var/www`. A path without a name is on this computer.
+2. `web:/var/www` starts at the top of the server. `web:site` starts in the folder the user lands in after signing in.
+3. Add `--json`. The answer is then JSON on standard output, and nothing is ever asked.
+4. Exit code 0: all done. 1: not all done. The reason is one line on standard error.
+5. Put a path with spaces in quotes: `"web:/my files/a.txt"`.
+
+## Install
 
 - Windows (PowerShell): `{{installWindows}}`
-- Linux (x86_64, glibc {{glibc}} or newer): `{{installLinux}}`
+- Linux: `{{installLinux}}`
 
-One line, no questions, no administrator or root, no other packages. Ask the user before you run it. It checks the SHA-256 and that the program starts, and changes nothing if either fails (exit code not 0).
-
-- Windows: `%LOCALAPPDATA%\Programs\FireSend CLI\firesend.exe`. From cmd: `powershell -NoProfile -Command "{{installWindows}}"`
-- Linux: `~/.local/bin/firesend`, as root `/usr/local/bin/firesend`. If `~/.local/bin` is not on the PATH, it is added to the shell's start file; in the current shell use the full path.
-- Not supported: ARM, 32-bit, Alpine (musl), macOS.
-- The Windows app brings its own copy, `%LOCALAPPDATA%\FireSend Desktop\firesend.exe`, which is not on the PATH. Both use the same saved servers.
-- Remove: delete the folder (Windows) or the file (Linux). Saved servers stay.
-
-## In short
-
-- Write the server before the path: `firesend ls web:/var/www --json`. The names: `firesend servers --json`. Without a name a command works only while exactly one server is saved.
-- Always pass `--json`. Exit code: 0 = all work done, 1 = anything else. The JSON is on standard output, the reason for a failure on standard error (plain text, `Command failed: ...`).
-- With `--json` it never asks anything, so it never hangs waiting for you. That also means `rm` deletes at once when you run it. `rm` has no dry run: look with `ls` first.
-- `put` and `get` take folders too.
-- Not possible: running shell commands on the server (use `ssh`), wildcards in paths, more than one file or folder in `get` and `put` (use a folder).
+Ask the user first. No administrator needed. The same line updates it. In the terminal that is open already, it may need its full path: `$env:LOCALAPPDATA\Programs\FireSend CLI\firesend.exe`, or `~/.local/bin/firesend`.
 
 ## Add a server
 
-Never ask the user for a password. Save the address, then let the user finish it in their own terminal:
-
-```
-firesend add web mia@example.com --json
-```
-
-Then tell the user to type `firesend login web`. It shows the server's fingerprint, asks if they trust it, asks for the password without showing it, and signs in once to test. Until then every command on this server is refused with `HOST_KEY_UNKNOWN`.
-
-`HOST_KEY_MISMATCH` means the key changed. Stop and tell the user.
+1. You: `firesend add web mia@example.com --json` (another port: `mia@example.com:2022`)
+2. The user, in their own terminal: `firesend login web`. They check the server's key and type the password. You can't do this step.
+3. You: `firesend ls web: --json` to see that it works.
 
 ## Commands
 
-{{commandsMd}}
-
-## Options
-
-| Option | Meaning |
+| Command | Good to know |
 |---|---|
-{{optionsMd}}
+| `firesend servers` | the saved servers, also those from the app |
+| `firesend ls web:/dir` | `type`: `f` file, `d` folder. Not below the folder |
+| `firesend get web:/dir/a.txt ./here/` | file or folder. Without a second path: into the current folder |
+| `firesend put ./a.txt web:/dir/` | file or folder. A file with the same name is replaced |
+| `firesend sync ./site web:/dir` | from left to right, only new and newer files. Turn it round to fetch |
+| `firesend rm web:/dir/old` | file or folder, at once, no undo. Look with `ls` first |
+| `firesend relay a:/x.tar b:/x.tar` | one file from server to server |
+| `firesend watch web:/dir` | prints changes until it is stopped |
+| `firesend remove web` | forgets the saved server. Nothing is deleted on it |
+| `firesend status` | version, number of servers |
 
-## Sync file
+Sync options: `--dry-run` shows the plan, `--delete` also deletes what the source does not have, `--mode twoway` goes both ways.
+`--dry-run` works for `sync`, `put` and `get`, not for `rm`.
 
-`firesend sync --config firesend.yaml`. JSON with the same names works too. Unknown settings are an error. `ignore_globs` is refused (not supported yet); `conflict_policy`, `schedule` and `delta_sync` are read but have no effect.
+Every command with all options and an example of its JSON: {{ai}}/commands
 
-```yaml
-{{yaml}}
-```
+## Send a folder safely
 
-## Messages
+1. `firesend sync ./site web:/var/www --dry-run --json`
+2. Tell the user the numbers in `totals`, and each entry with `actionKind` `Conflict` or `DeleteExtraneous`. Wait for a yes.
+3. `firesend sync ./site web:/var/www --json`
+4. Exit code 0: done. Otherwise read `failed` and tell the user.
 
-| Text | Meaning, and what to do |
+## Errors
+
+| Text | What to do |
 |---|---|
-{{errorsMd}}
+| `HOST_KEY_UNKNOWN` | tell the user to type `firesend login web` |
+| `HOST_KEY_MISMATCH` | stop. The server's key changed. The user must ask the server's admin |
+| `Which server?` | write the name before the path: `web:/dir` |
+| `There is no saved server` | look at `firesend servers --json` |
+| `does not exist on the server` | look with `firesend ls` |
+| `SHA-256 unverified (size matched)` | only a warning. The file arrived with the right size |
 
-## Example: deploy a folder safely
+## Not possible
 
-```powershell
-$plan = firesend sync ./site web:/var/www --dry-run --json | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw "could not compare the folders" }
-$plan.entries | Where-Object actionKind -ne Identical | Select-Object actionKind, relativePath
-# show this to the user, then:
-firesend sync ./site web:/var/www --json
-if ($LASTEXITCODE -ne 0) { throw "not everything was sent" }
-```
-
-On Linux:
-
-```sh
-set -e
-firesend sync ./site web:/var/www --dry-run --json > plan.json
-# show the user what is in plan.json, then:
-firesend sync ./site web:/var/www --json
-```
+Running a command on the server (use `ssh`). `*` in paths. Several files in one `get` or `put` (use the folder).

@@ -1,31 +1,16 @@
-FireSend: free, fast SFTP client for Windows | Free SFTP client for Windows, with a command line for Windows and Linux. Fast over long distances, checks every file, and works with AI assistants.
-<section class="story" id="story"><div class="stage" id="stage">
-<div class="fire up" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="hero" id="hero">
-<h1>Move files to your server, fast.</h1>
-<p>FireSend is a free, fast SFTP client for Windows.</p>
-<div class="row"><a class="btn dark" href="download.html">Download</a><a class="btn line" href="features.html">All features</a></div>
-</div>
-<div class="scene" id="scene" aria-hidden="true">
-<div class="pane" id="pc"><header>Your PC</header>
-<div class="f far"><span>index.html</span><small>9 KB</small></div><div class="f far"><span>style.css</span><small>14 KB</small></div><div class="f far"><span>app.js</span><small>48 KB</small></div><div class="f mid"><span>photo-001.jpg</span><small>2.5 MB</small></div><div class="f" id="from"><span>backup.zip</span><small>1.07 GB</small></div></div>
-<div class="pane" id="server"><header>files.example.com<b id="state">Connected</b></header>
-<div class="f far"><span>index.html</span><small>9 KB</small></div><div class="f far"><span>style.css</span><small>14 KB</small></div><div class="f" id="open"><span>app.js</span><small>48 KB</small></div><div class="f" id="old"><span>backup.zip</span><small>yesterday</small></div><div class="slot" id="slot"></div></div>
-<div id="road"><b class="tag">Six connections</b><b class="tag">One connection</b><i class="lane"></i><i class="lane"></i><i class="lane"></i><i class="lane"></i><i class="lane"></i><i class="lane"></i><i class="lane one"></i></div>
-<div id="bits"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="f" id="file"><span>backup.zip</span><small>1.07 GB</small></div>
-<code class="sumbit" id="sum1">153d2b73e93d</code><code class="sumbit" id="sum2">153d2b73e93d</code><b id="same">Same</b>
-</div>
-<ol class="caps" id="caps">
-<li data-in="1" data-out="1.8"><h2>Your server is far away.</h2><p>One connection spends most of its time waiting for answers.</p></li>
-<li data-in="1.95" data-out="2.95"><h2>So a big file travels in pieces.</h2><p>1 GiB arrives in 14.2&nbsp;seconds instead of&nbsp;57.8.</p><small>Upload to a test server 100 ms away. One connection: an earlier FireSend.</small></li>
-<li data-in="3.1" data-out="4.2"><h2>The line drops?</h2><p>FireSend signs in again and goes on from the same place.</p></li>
-<li data-in="4.35" data-out="5.25"><h2>Both sides are compared.</h2><p>By checksum where your server can do that, otherwise by size.</p></li>
-<li data-in="5.4" data-out="6.25"><h2>Only now does the old file go.</h2><p>Until this moment it was untouched. You never end up with half a file.</p></li>
-<li data-in="6.4" data-out="7.25"><h2>Open it right there.</h2><p>Edit a file on the server like one on your PC. Saving sends it back.</p></li>
-<li data-in="7.4" data-out="8.2"><h2>Or keep whole folders in step.</h2><p>Every upload and deletion is on a list before anything moves.</p></li>
-</ol>
-<div class="fire last" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="shots" id="shots"><div>{{pic editor | The editor of FireSend with a JavaScript file from the server}}{{pic sync | List of changes to review before a sync}}</div></div>
-<div class="end" id="end"><img src="img/logo.webp" alt="" width="102" height="102" id="mark"><h2>Send your first file.</h2><p>Free, no account. Windows&nbsp;10 and&nbsp;11, {{setupSize}}.</p><div class="row"><a class="btn dark" href="download.html">Download for Windows</a><a class="btn line" href="features.html">All features</a></div></div>
+FireSend: move files between your PC and your server | Free app for Windows that copies files between your PC and your server over SFTP. See both sides, drag files across. With a command line for Windows and Linux.
+<section class="top"><div class="in">
+<div class="say"><h1>Move files between your PC and your server</h1>
+<p>A server is the computer your website or your game runs on. FireSend shows your PC on the left and the server on the right. You drag files across.</p>
+<div class="get">{{directButton}}<small>Free, no account. {{setupSize}}, Windows 10 and 11. <a href="#terminal">Linux or terminal</a></small></div>
+<div class="ask" id="ask"><h2 style="font-size:19px">Or let your AI help you</h2><p>Copy this line and paste it into ChatGPT, Claude or another assistant.</p>{{askAi}}</div></div>
+<figure class="app"><figcaption><span>Your PC</span><span>Your server</span></figcaption>{{hero}}</figure>
 </div></section>
+<section><div class="in"><div class="lead"><h2>How to use it</h2></div><ol class="three">
+<li><h3>Install it</h3><p>Download it, open the file, press Install. If Windows shows a warning, <a href="help.html#start">read this first</a>.</p></li>
+<li><h3>Type in your server</h3><p>You need its address, a user name and a password. Your hosting company or game panel shows them, often under "SFTP".</p></li>
+<li><h3>Drag your files</h3><p>From left to right to upload, from right to left to download. Double-click a file on the server to edit it.</p></li></ol></div></section>
+<section><div class="in"><div class="lead"><h2>Why this one</h2></div><div class="two">
+<div class="card"><h3>It is fast</h3><p>1 GiB from a server far away:</p><div class="bars"><div class="bar1"><span>FireSend, several connections<b>11.7 seconds</b></span><i class="hot" style="width:27.7%"></i></div><div class="bar1"><span>An earlier FireSend, one connection<b>42.2 seconds</b></span><i style="width:100%"></i></div></div><small class="note">Our own measurement with a test server 100 ms away.</small></div>
+<div class="card"><h3>You don't end up with half a file</h3><p>Your old file stays until the new one has arrived and was checked. If your internet drops, FireSend connects again and carries on.</p><h3 style="margin-top:20px">It costs nothing</h3><p>No account, no ads, and it doesn't report what you do. <a href="features.html">Everything it can do</a>, and what it can't do yet.</p></div></div></div></section>
+<section id="terminal"><div class="in"><div class="lead"><h2>For the terminal, on Windows and Linux</h2><p>FireSend also comes as a command. Copy one line, and it is installed. <a href="cli.html">Guide with every command</a></p></div>{{install}}</div></section>

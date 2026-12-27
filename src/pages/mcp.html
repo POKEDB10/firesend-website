@@ -1,9 +1,9 @@
 SFTP for AI assistants: the FireSend MCP server | Let Claude, Cursor, VS Code, Codex and other AI assistants work with your servers over SFTP, and decide what they may do.
-<section class="head"><div class="in say"><h1>For your AI assistant</h1><p>It can look at your server, change files and move folders for you. You decide which servers it sees and what it may do there.</p></div>{{fire}}</section>
+<section class="head"><div class="in say"><h1>For your AI assistant</h1><p>It can look at your server, change files and move folders for you. You decide which servers it sees and what it may do there.</p></div></section>
 <section><div class="in doc"><nav class="side" aria-label="On this page"><a href="#ask">Just ask it</a><a href="#connect">Connect</a><a href="#rights">What it may do</a><a href="#tools">Tools</a></nav><div>
-<article id="ask"><h2>Just ask it</h2><p>There is a second version of this site, written for AI assistants: plain text, exact, and short. An assistant that opens a page here is taken there by itself. You can also send yours directly:</p>
-<div class="code"><pre>Read {{ai}} and help me with FireSend.</pre><button class="copy" type="button">Copy</button></div>
-<ul class="links"><li><a href="{{ai}}">Overview</a></li><li><a href="{{ai}}/mcp">Working with servers (MCP)</a></li><li><a href="{{ai}}/cli">Command line</a></li><li><a href="{{ai}}/gui">The app</a></li><li><a href="{{ai}}/download">Downloads</a></li></ul></article>
+<article id="ask"><h2>Just ask it</h2><p>Paste this line into your assistant. It leads to a short version of this site, written for AI assistants. One that opens a page here by itself is taken there too.</p>
+{{askAi}}
+<ul class="links"><li><a href="{{ai}}">Start page for assistants</a></li><li><a href="{{ai}}/cli">Command line</a></li><li><a href="{{ai}}/mcp">Working with servers (MCP)</a></li><li><a href="{{ai}}/gui">The app</a></li><li><a href="{{ai}}/download">Downloads</a></li></ul></article>
 <article id="connect"><h2>Connect your assistant</h2>
 <ol class="steps">
 <li><div><h3>Save your server in FireSend</h3><p>In the app, or in a terminal with <code>firesend add web mia@example.com</code>. The assistant uses the saved server and never sees the password. It can also save a new server for you; you then type the password yourself, with <code>firesend login web</code> or in the app.</p></div></li>
@@ -19,5 +19,5 @@ SFTP for AI assistants: the FireSend MCP server | Let Claude, Cursor, VS Code, C
 <li><b>Folders.</b> You can limit it to one folder on the server and to one folder on your PC.</li>
 <li><b>Keys.</b> SSH keys, certificates and <code>.env</code> files are refused, whatever you allow.</li>
 <li><b>Your PC.</b> It can't delete files here. If you switch it on, it can move them to the Recycle Bin.</li></ul></article>
-<article id="tools"><h2>Its {{toolCount}} tools</h2><p>What the assistant can call. The <a href="{{ai}}/mcp">version for assistants</a> lists each argument.</p><dl class="opts tools">{{toolList}}</dl></article>
+<article id="tools"><h2>Its {{toolCount}} tools</h2><p>What the assistant can call. The <a href="{{ai}}/tools">version for assistants</a> lists each argument.</p><details><summary>Show all of them</summary><dl class="opts tools">{{toolList}}</dl></details></article>
 </div></div></section>

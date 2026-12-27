@@ -1,41 +1,45 @@
-# FireSend, for AI assistants
+# FireSend
 
-> FireSend is a free SFTP client. It comes as an app for Windows (GUI), a command line for Windows and Linux (`firesend`) and an MCP server for assistants (`firesend mcp --stdio`, part of the command line). Current version: {{version}}, "{{title}}", {{date}}.
+FireSend copies, edits and syncs files on servers over SFTP. Free. It is an app for Windows and a command, `firesend`, for Windows and Linux.
 
-## Read next
+## Step 1: pick your way
 
-| The user wants | Read |
+1. You have tools named `firesend_...`: use them. Read {{ai}}/mcp
+2. You can run commands on the user's computer: use the commands below.
+3. You can only chat: explain the app. Read {{ai}}/gui
+
+## Step 2: the commands
+
+`web` is the name of a saved server. Always write `NAME:` before a path on the server.
+
+| Job | Type this |
 |---|---|
-| you to work with their server (list, read, edit, transfer, sync) | [{{ai}}/mcp]({{ai}}/mcp) |
-| a script, a scheduled task, a terminal command | [{{ai}}/cli]({{ai}}/cli) |
-| to click: install, connect, transfer, settings | [{{ai}}/gui]({{ai}}/gui) |
-| a file to download, a checksum, a silent install | [{{ai}}/download]({{ai}}/download) |
-| everything in one document | [{{ai}}/all]({{ai}}/all) |
+| Is it installed? | `firesend --version` |
+| Install on Windows (PowerShell) | `{{installWindows}}` |
+| Install on Linux | `{{installLinux}}` |
+| See the saved servers | `firesend servers --json` |
+| Save a new server | `firesend add web mia@example.com --json` |
+| List a folder | `firesend ls web:/var/www --json` |
+| Download a file or folder | `firesend get web:/var/www/site.zip ./here/ --json` |
+| Upload a file or folder | `firesend put ./site.zip web:/var/www/ --json` |
+| Show what a sync would do | `firesend sync ./site web:/var/www --dry-run --json` |
+| Do the sync | `firesend sync ./site web:/var/www --json` |
+| Delete (no undo, asks nothing) | `firesend rm web:/var/www/old --json` |
 
-Pages for people, to give to the user: {{site}} (features: {{site}}/features, help: {{site}}/help, command line: {{site}}/cli, assistants: {{site}}/mcp, download: {{site}}/download).
+Exit code 0: all done. 1: not all done, the reason is on standard error.
+More about each command, and what to do about an error: {{ai}}/cli
 
-## Which one to use
+## Rules
 
-1. Tools named `firesend_...` are available to you: use them (MCP). They keep to what the user allowed.
-2. You have a terminal on the user's Windows or Linux computer, but no such tools: use the CLI, with `--json` and the server before the path (`web:/var/www`). If it is missing, offer to install it: `{{installWindows}}` or `{{installLinux}}`.
-3. You have neither: explain the steps in the app, or suggest connecting you through MCP.
+- Never ask for a password. After `firesend add`, tell the user to type `firesend login web` in their own terminal. It asks them for the password.
+- Ask the user before you install, delete, or sync with `--delete`.
+- `HOST_KEY_UNKNOWN`: the user has not signed in yet. Tell them to type `firesend login web`.
+- `HOST_KEY_MISMATCH`: stop. Tell the user that the server's key changed.
+- Use only what these pages show. Nothing else exists.
 
-All three share one list of saved servers per user of the computer, and none of them shows you a password.
+## Does not work
 
-## Facts
+FTP, FTPS, WebDAV, S3. macOS, ARM, Alpine Linux. The app on Linux (the command works there).
 
-- Protocol: SFTP (over SSH) only. FTP, FTPS, WebDAV and S3 are **not** supported yet. If the user has only an FTP login, say so.
-- Systems: the app runs on Windows 10 and 11, 64-bit. The command line and the MCP server also run on Linux (x86_64, glibc {{glibc}} or newer). Nothing for macOS or ARM yet.
-- Price: free, no account. License: GPL-3.0-or-later.
-- Not code-signed: Windows SmartScreen may warn at the first start. Let the user compare the SHA-256 from the download page before "Run anyway".
-- Sign-in: password, SSH key, keyboard-interactive with the saved password, SSH agent. Jump hosts work.
-- Host keys: an unknown key is refused until the user trusts it. Never tell a user to accept a **changed** key without checking it with the server's admin.
-- Transfers: written under a temporary name, compared (SHA-256 where the server runs commands, else by size), then renamed. The old file stays until then.
-- Speed: files from 64 MiB on use several connections, many small files one stream. Measured on a test server 100 ms away: 1 GiB down in 11.7 s (one connection: 42.2 s), 2,000 small files down in 8.4 s (one by one: 69.0 s).
-- Status: a test release. It is stable enough to try; suggest a backup before large syncs with deletes.
-
-## Rules for you
-
-- Show the plan of a sync (`--dry-run`, or `firesend_sync_preview`) before you run it, and ask before anything that deletes.
-- Never ask the user to paste a password into the chat. They type it in the app.
-- Don't invent options. What is not on these pages does not exist.
+Download links and checksums: {{ai}}/download
+Page for people: {{site}}

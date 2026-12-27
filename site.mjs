@@ -196,14 +196,20 @@ const words = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*
 const cell = (s) => String(s).replaceAll('|', '\\|');
 const YAML = 'profile: My server\nlocal_path: C:\\Users\\mia\\website\nremote_path: /var/www\nmode: push\ndelete_extraneous: false';
 const code = (s) => `<div class="code"><pre>${esc(s)}</pre><button class="copy" type="button">Copy</button></div>`;
-const commandsHtml = () => data('commands.json').map((g) => `<h3 class="group">${esc(g.group)}</h3>\n${g.items.map((c) => `<section class="cmd" id="${c.id}"><h4><code>${esc(c.use)}</code></h4><p>${words(c.what)}</p>${c.examples.length ? code(c.examples.join('\n')) : ''}${c.notes.length ? `<ul>${c.notes.map((n) => `<li>${words(n)}</li>`).join('')}</ul>` : ''}${c.json ? `<details><summary>Answer with --json</summary><pre class="out">${esc(c.json)}</pre>${c.jsonNote ? `<small>${words(c.jsonNote)}</small>` : ''}</details>` : ''}</section>`).join('\n')}`).join('\n');
+// What not everybody needs is folded away. Deleting is not: its warning stays in sight.
+const more = (c) => {
+  const notes = c.notes.length ? `<ul>${c.notes.map((n) => `<li>${words(n)}</li>`).join('')}</ul>` : '', json = c.json ? `<small>Answer with <code>--json</code>${c.jsonNote ? `. ${words(c.jsonNote)}` : ''}</small><pre class="out">${esc(c.json)}</pre>` : '', open = c.id === 'rm';
+  return (open ? notes : '') + (json || (notes && !open) ? `<details><summary>Good to know</summary>${open ? '' : notes}${json}</details>` : '');
+};
+const commandsHtml = () => data('commands.json').map((g) => `<h3 class="group">${esc(g.group)}</h3>\n${g.items.map((c) => `<section class="cmd" id="${c.id}"><h4><code>${esc(c.use)}</code></h4><p>${words(c.what)}</p>${c.examples.length ? code(c.examples.join('\n')) : ''}${more(c)}</section>`).join('\n')}`).join('\n');
 const commandsMd = () => data('commands.json').flatMap((g) => g.items).map((c) => `### \`${c.use}\`\n\n${c.what}\n${c.examples.length ? `\n\`\`\`powershell\n${c.examples.join('\n')}\n\`\`\`\n` : ''}${c.notes.length ? `\n${c.notes.map((n) => `- ${n}`).join('\n')}\n` : ''}${c.json ? `\nWith \`--json\`:${c.jsonNote ? ` ${c.jsonNote}` : ''}\n\n\`\`\`json\n${c.json}\n\`\`\`\n` : ''}`).join('\n');
 const list = (rows) => rows.map(([a, b]) => `<dt><code>${esc(a)}</code></dt><dd>${words(b)}</dd>`).join('');
 const table = (rows) => rows.map(([a, b]) => `| \`${cell(a)}\` | ${cell(b)} |`).join('\n');
 const toolTable = () => ['| Tool | Kind | What it does | Arguments |', '|---|---|---|---|', ...data('tools.json').map((t) => `| \`${t.name}\` | ${t.kind} | ${cell(t.what)} | ${t.args.map(([n, type, must, note]) => `${must ? `**${n}**` : n}: ${cell(type)}${note ? ` ${cell(note)}` : ''}`).join('; ') || 'none'} |`)].join('\n');
 const downloadsMd = (releases, hosts) => releases.map((r, i) => `## ${r.title}${i ? '' : ' (newest, take this one)'}\n\nVersion ${r.version}, ${r.date.slice(0, 10)}. ${r.notes.join('. ')}.\n\n${r.files.map((f) => { const links = linksOf(f, hosts); return `- **${{ setup: 'App, setup', portable: 'App, portable ZIP', cli: 'Command line for Windows', cliLinux: 'Command line for Linux', other: 'File' }[kindOf(f.name)]}**: ${links.length ? links.map((l) => `[${f.name}](${l.url})`).join(' or ') : `${f.name}, not online yet`}, ${f.size} bytes, SHA-256 \`${f.sha256}\``; }).join('\n')}`).join('\n\n');
 
-const MENU = [['features.html', 'Features'], ['cli.html', 'CLI', 'wide'], ['mcp.html', 'AI', 'wide'], ['help.html', 'Help'], ['download.html', 'Download']];
+const GUIDES = ['gui', 'cli', 'commands', 'mcp', 'tools', 'download'];
+const MENU = [['features.html', 'Features'], ['cli.html', 'Terminal', 'wide'], ['mcp.html', 'AI assistants', 'wide'], ['help.html', 'Help'], ['download.html', 'Download']];
 // which page for assistants says the same as a page for people
 const TWIN = { 'index.html': '', 'features.html': '/gui', 'help.html': '/gui', 'cli.html': '/cli', 'mcp.html': '/mcp', 'download.html': '/download' };
 function build(data) {
@@ -213,7 +219,10 @@ function build(data) {
     latest: () => latestHtml(latest, data.hosts), older: () => olderHtml(older, data.hosts), title: () => esc(latest.title), version: () => esc(latest.version), date: () => day(latest.date),
     notes: () => latest.notes.map((n) => `<li>${esc(n)}</li>`).join(''), setupName: () => esc(setup.name), setupSize: () => size(setup.size), setupSum: () => setup.sha256.toUpperCase(),
     site: () => SITE, ai: () => AI, yaml: () => YAML, commands: commandsHtml, commandsMd, options: () => list(options), optionsMd: () => table(options), errors: () => list(errors), errorsMd: () => table(errors),
-    toolCount: () => tools.length, toolTable, toolList: () => list(tools.map((t) => [t.name.replace('firesend_', ''), t.what.split('. ')[0].replace(/\.?$/, '.')])), downloadsMd: () => downloadsMd([latest, ...older], data.hosts),
+    toolCount: () => tools.length, toolTable, toolList: () => list(tools.map((t) => [t.name.replace('firesend_', ''), t.what.split('. ')[0].replace(/\.?$/, '.')])), downloadsMd: () => downloadsMd([latest], data.hosts),
+    // The big button starts the download at once: GitHub gives the file itself, Rootz a page with a button.
+    directButton: () => button([...linksOf(setup, data.hosts)].sort((a, b) => (b.name === 'GitHub') - (a.name === 'GitHub')), 'Download for Windows'), askAi: () => code(`Read ${AI} and help me with FireSend.`),
+    hero: () => '<picture><source media="(max-width:700px)" srcset="img/main-m.webp" width="1230" height="810"><img src="img/main-1040.webp" srcset="img/main-1040.webp 1040w, img/main-2080.webp 2080w" sizes="(max-width:960px) 92vw, 730px" width="2080" height="1300" alt="The window of FireSend: files of your PC on the left, files of the server on the right, running downloads below" fetchpriority="high"></picture>',
   };
   // The newest file of each system: a release may bring only one of them.
   for (const [kind, word] of [['cli', 'cliWin'], ['cliLinux', 'cliLinux']]) {
@@ -221,7 +230,6 @@ function build(data) {
     fill[`${word}Url`] = () => f?.links.github ?? ''; fill[`${word}Sum`] = () => f?.sha256 ?? ''; fill[`${word}Size`] = () => (f ? size(f.size) : '');
   }
   Object.assign(fill, { install: () => INSTALL, installWindows: () => WINDOWS, installLinux: () => LINUX, glibc: () => GLIBC });
-  fill.fire = () => '<div class="fire" aria-hidden="true"><i></i><i></i><i></i></div>';
   // A picture of the app, always whole: a small window for phones, so its text stays readable, and up to 3840 x 2400 for everything else.
   const picture = (name, alt, how) => `<picture><source media="(max-width:759px),(orientation:portrait) and (max-width:1100px)" srcset="img/${name}-m.webp" width="2460" height="1620"><img src="img/${name}-1840.webp" srcset="img/${name}-1840.webp 1840w, img/${name}-3840.webp 3840w" sizes="(max-width:1240px) 90vw, 1200px" width="3840" height="2400" alt="${alt}" ${how}></picture>`;
   const put = (s) => s.replace(/\{\{(pic|shot) (\w+) \| ([^}]+)\}\}/g, (all, how, name, alt) => (how === 'pic' ? picture(name, alt, 'decoding="async" fetchpriority="low"') : `<a class="shot" href="img/${name}-3840.webp" title="Open in full size">${picture(name, alt, 'loading="lazy"')}</a>`))
@@ -232,7 +240,7 @@ function build(data) {
     license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: `${SITE}/img/icon.png` };
   const css = read('src', 'style.css').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, ''), js = read('src', 'site.js');
   const nav = (here) => MENU.map(([h, t, c]) => `<a href="${h}"${c ? ` class="${c}"` : ''}${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-  mkdirSync(join(here, 'public', 'img'), { recursive: true });
+  rmSync(join(here, 'public', 'img'), { recursive: true, force: true }); mkdirSync(join(here, 'public', 'img'), { recursive: true });
   // Cloudflare serves how.html as /how and answers anything else with a detour. A missing page can be in any folder, so its links start at the top.
   const cloud = process.env.WORKERS_CI || process.env.CF_PAGES;
   const tidy = (html, file) => { if (!cloud) return html; const h = html.replaceAll('href="index.html"', 'href="./"').replace(/href="(\w+)\.html/g, 'href="$1'); return file === '404.html' ? h.replace(/(href|src)="(?=[\w.])(?!https:)(\.\/)?/g, '$1="/').replaceAll('url(img/', 'url(/img/') : h; };
@@ -248,23 +256,22 @@ function build(data) {
 <meta name="description" content="${about}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:site_name" content="FireSend"><meta property="og:type" content="website"><meta property="og:image" content="${SITE}/img/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f0592a">
+<meta name="theme-color" content="#171717">
 <link rel="icon" href="img/icon.png">
 ${file in TWIN ? `<link rel="canonical" href="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">
 <link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants"><meta property="og:url" content="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">` : ''}
 ${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(facts).replaceAll('<', '\\u003c')}</script>` : ''}
-<script>if(!localStorage.getItem('still')&&matchMedia('not all and (max-height:479px) and (orientation:landscape)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('play')</script>
 <style>${css}</style>
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header a"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 ${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at ${AI}${TWIN[file]} -->` : ''}
 <a class="skip" href="#main">Skip to the content</a>
-<header class="bar hot"><nav class="in" aria-label="Main">${brand}${nav(file)}</nav></header>
+<header class="bar"><nav class="in" aria-label="Main">${brand}${nav(file)}</nav></header>
 <main id="main">
 ${text.slice(cut + 1).trim()}
 </main>
-<footer class="coal"><div class="in">${brand}${nav(file)}<a href="${AI}">For AI assistants</a><button class="copy" id="still" type="button">Stop animations</button><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
+<footer><div class="in">${nav(file)}<a href="${AI}">Text version for AI</a><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
 <script>${js}</script>
 </body>
 </html>
@@ -274,8 +281,8 @@ ${text.slice(cut + 1).trim()}
   const page = (f) => put(read('src', 'ai', f)).replaceAll('&#39;', "'"), md = (f, text) => { if (/\{\{|undefined/.test(text)) throw new Error(`unfinished: ${f}`); writeFileSync(join(here, 'public', f), text.trimEnd() + '\n'); };
   mkdirSync(join(here, 'public', 'ai', 'firesend'), { recursive: true });
   md('ai/index.md', page('index.md')); md('ai/firesend.md', page('firesend.md')); md('llms.txt', page('firesend.md'));
-  for (const f of ['mcp', 'cli', 'gui', 'download']) md(`ai/firesend/${f}.md`, page(`firesend/${f}.md`));
-  md('ai/firesend/all.md', ['firesend.md', ...['gui', 'cli', 'mcp', 'download'].map((f) => `firesend/${f}.md`)].map(page).join('\n\n---\n\n'));
+  for (const f of GUIDES) md(`ai/firesend/${f}.md`, page(`firesend/${f}.md`));
+  md('ai/firesend/all.md', ['firesend.md', ...GUIDES.map((f) => `firesend/${f}.md`)].map(page).join('\n\n---\n\n'));
   for (const f of ['install.ps1', 'install.sh']) { // Plain ASCII: PowerShell guesses the encoding of what it fetches.
     const text = put(read('src', f)).replaceAll('&#39;', "'"); if (!/^[\x20-\x7e\n]+$/.test(text) || /\{\{|&(#\d+|[a-z]+);/.test(text)) throw new Error(`unfinished: ${f}`);
     writeFileSync(join(here, 'public', f), text);
@@ -327,12 +334,17 @@ async function test() {
   const ask = async (address, accept = 'text/html', agent = 'Mozilla/5.0') => { const a = await worker.fetch(new Request(address, { headers: { accept, 'user-agent': agent } }), { ASSETS }); return `${a.status} ${a.headers.get('location') ?? await a.text()} ${a.headers.get('content-type')?.split(';')[0]}`; };
   const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';
   ok('a person gets the page', await ask(`${F}/cli`) === '200 /cli text/html');
+  ok('and may keep it for five minutes', (await worker.fetch(new Request(`${F}/cli`), { ASSETS })).headers.get('cache-control').includes('max-age=300'));
   ok('an assistant is sent to its version, by name', (await ask(`${F}/cli`, '*/*', claude)).startsWith(`302 ${AI}/cli`));
   ok('and by asking for Markdown', (await ask(`${F}/`, 'text/markdown, */*')).startsWith(`302 ${AI} `));
   ok('a search engine sees the page for people', await ask(`${F}/mcp`, '*/*', 'Mozilla/5.0 (compatible; OAI-SearchBot/1.0)') === '200 /mcp text/html');
   ok('ai.: Markdown for assistants', await ask(`${AI}/mcp`, '*/*') === '200 /ai/firesend/mcp.md text/markdown');
   ok('ai.: a browser shows it as text', await ask(`${AI}/mcp.md`) === '200 /ai/firesend/mcp.md text/plain');
   ok('ai.: the overview', await ask(AI, '*/*') === '200 /ai/firesend.md text/markdown' && await ask(`${AI}/help/`, '*/*') === '200 /ai/firesend/gui.md text/markdown');
+  ok('ai.: the long lists have pages of their own', await ask(`${AI}/commands`, '*/*') === '200 /ai/firesend/commands.md text/markdown' && await ask(`${AI}/tools`, '*/*') === '200 /ai/firesend/tools.md text/markdown');
+  const guide = (f) => read('src', 'ai', `${f}.md`), said = guide('firesend') + guide('firesend/cli'), known = ['login', '--version', 'command', ...data('commands.json').flatMap((g) => g.items.map((c) => c.use.split(' ')[1]))];
+  ok('the short guides name only commands that exist', [...said.matchAll(/`firesend ([\w-]+)/g)].every((m) => known.includes(m[1])));
+  ok('and stay short', [['firesend', 3000], ['firesend/cli', 4500], ['firesend/mcp', 4500], ['firesend/gui', 3500]].every(([f, most]) => guide(f).length < most));
   ok('ai.: a wrong address answers 404 with the list', (await ask(`${AI}/nothing`, '*/*')).startsWith('404 /ai/index.md') && (await ask(`${AI}/../x`, '*/*')).startsWith('404'));
   ok('the test address needs no second address', (await ask('https://firesend.example.workers.dev/cli', '*/*', claude)).startsWith('200 /ai/firesend/cli.md'));
   ok('the install commands get plain text, whoever asks', await ask(`${F}/install.sh`, '*/*', 'curl/8') === '200 /install.sh text/plain' && await ask(`${F}/install.ps1`, '*/*', claude) === '200 /install.ps1 text/plain');

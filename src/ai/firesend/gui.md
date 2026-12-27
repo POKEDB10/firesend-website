@@ -1,49 +1,45 @@
-# FireSend, the app
+# FireSend: the app for Windows
 
-> Windows app with two lists side by side: this PC on the left, the server on the right. Version {{version}}. Version for people: {{site}}/features and {{site}}/help
+For Windows 10 and 11, 64-bit. This PC is on the left, the server on the right. Give the user one step at a time.
 
 ## Install
 
-1. Download the setup: [{{ai}}/download]({{ai}}/download). No administrator needed; it installs to `%LOCALAPPDATA%\FireSend Desktop`.
-2. The file is not signed. If Windows shows "Windows protected your PC", compare the SHA-256 first, then "More info", "Run anyway".
-3. Press Install. Running the setup again offers Update or Repair, Reinstall and Uninstall.
+1. Open {{site}} and press "Download for Windows".
+2. Start the file. If Windows says "Windows protected your PC": press "More info", then "Run anyway". (FireSend is not signed. To check the file first: {{site}}/download#check)
+3. Press Install.
 
 ## Connect
 
-1. Fill in the server address, user name, port (usually 22; game panels often use another one, shown next to the address) and a password or SSH key.
-2. Press Connect. The first time FireSend shows the server's key and asks whether to trust it. Compare it with what the hosting company publishes.
-3. Servers are saved after the first successful sign-in. Passwords go into the Windows password store.
+1. The user needs the server's address, user name, port and password. The hosting company or game panel shows them, often under "SFTP".
+2. Type them in and press Connect. The port is usually 22.
+3. The first time FireSend asks whether to trust the server's key. Say yes if it is the user's own server.
 
-## Where things are
+## Where is it?
 
-| Task | Where |
+| The user wants to | Tell them |
 |---|---|
-| Upload, download | drag between the lists, or right-click; files from Windows Explorer can be dropped on the server's list |
-| Progress, pause, retry | the area at the bottom: Queue, Failed, Completed |
-| Edit a file on the server | double-click it; Ctrl+S sends it back |
-| Sync a folder, or watch one | bottom area, Sync: shows every change before it does anything |
-| Compare with the server by content | right-click a file, "Compare with the server" |
-| Terminal | bottom area, Terminal (the server must allow a shell) |
-| Settings | top bar, Settings. "Simple" shows the most used ones, "Advanced" all |
-| Speed limits, parallel files | Settings, Advanced, Transfers |
-| What assistants may do | Settings, Advanced, AI assistants (MCP) |
-| Themes | Settings, Appearance: 12 themes, or make your own |
+| upload | drag from the left to the right, or from Windows Explorer to the right |
+| download | drag from the right to the left |
+| edit a file | double-click it on the right. Ctrl+S sends it back |
+| pause, retry, see errors | the area at the bottom: Queue, Failed, Completed |
+| keep two folders the same | bottom area, Sync. It shows a list before it does anything |
+| check a file for damage | right-click it, "Compare with the server" |
+| type commands on the server | bottom area, Terminal |
+| limit the speed | Settings, Advanced, Transfers |
+| change colours | Settings, Appearance |
+| decide what an AI may do | Settings, Advanced, AI assistants (MCP) |
 
-## Common problems
+## Problems
 
-| The user says | Likely reason and answer |
+| The user says | Answer |
 |---|---|
-| "It asks about a key" | normal at the first connection. If it says the key **changed**, stop and check with the server's admin |
-| "Sign-in fails" | wrong port or user, or the server wants a key. Game panels have their own SFTP password. After a refused password FireSend waits 30 s before it tries the same one again |
-| "I only have FTP" | not supported yet |
-| "Nothing happens with commands on my game server" | correct: such panels have no shell. Files still work |
-| "Upload is slower than my line" | the server's own line or its limit counts too; a server that allows one connection gets one |
-| "Is my file damaged?" | right-click, "Compare with the server" |
+| sign-in fails | wrong user, password or port. Game panels have their own SFTP password. After a wrong password wait 30 seconds |
+| the key has **changed** | stop. Ask the server's admin before going on |
+| I have FTP | FireSend can't do FTP yet, only SFTP |
+| the terminal does nothing on my game server | normal, such servers have no terminal. Files still work |
+| it is slower than my internet | the server's own line and limits count too |
 
-## Not possible yet
+## Update, repair, remove
 
-FTP, FTPS, WebDAV, S3; Linux and macOS; opening RAR archives; saving two different sign-ins for a jump host and its target.
-
-## Remove
-
-Windows Settings, Apps, or the setup. The box "Also delete my saved servers, passwords, settings and history" is ticked by default. Downloaded files always stay.
+- Update: FireSend asks by itself. Or run the new setup over the old one. Servers and settings stay.
+- Repair or remove: run the setup again, or use Windows Settings, Apps. When removing, the box that also deletes saved servers and settings is ticked. Files the user downloaded always stay.

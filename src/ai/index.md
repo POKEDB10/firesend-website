@@ -1,5 +1,5 @@
 # ai.pokedb.site
 
-Documentation written for AI assistants and agents. Plain Markdown, no scripts.
+Short guides for AI assistants. Plain text.
 
-- [FireSend]({{ai}}): SFTP client. App for Windows (GUI), command line (CLI) and MCP server for Windows and Linux.
+- FireSend (copy files to and from servers): {{ai}}

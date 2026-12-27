@@ -3,7 +3,7 @@
 //   ai.pokedb.site/firesend/cli       Markdown
 const AI = 'https://ai.pokedb.site';
 const TWIN = { '/': '', '/features': '/gui', '/help': '/gui', '/cli': '/cli', '/mcp': '/mcp', '/download': '/download' };
-const ALSO = { app: 'gui', features: 'gui', help: 'gui', install: 'download', downloads: 'download', assistants: 'mcp', index: '' };
+const ALSO = { app: 'gui', reference: 'commands', features: 'gui', help: 'gui', install: 'download', downloads: 'download', assistants: 'mcp', index: '' };
 const MOVED = { '/how': '/features', '/ai': '/mcp' };
 // Programs that read a page for a person who asked, and those that read for training. Search engines (OAI-SearchBot, PerplexityBot,
 // Claude-SearchBot, Googlebot) are left out on purpose: they should show people the page for people.
@@ -50,6 +50,8 @@ export default {
     const page = new Response(r.body, r);
     page.headers.set('link', `<${AI}/firesend${twin}>; rel="alternate"; type="text/markdown"`);
     page.headers.append('vary', 'Accept, User-Agent');
+    // Going back and forth between pages asks nobody; a new version shows up within five minutes.
+    page.headers.set('cache-control', 'public, max-age=300, stale-while-revalidate=86400');
     return page;
   },
 };

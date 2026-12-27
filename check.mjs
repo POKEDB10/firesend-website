@@ -23,23 +23,22 @@ try {
   for (const page of ['', 'features', 'cli', 'mcp', 'help', 'download']) {
     await wd('POST', `${s}/url`, { url: `${SITE}/${page}` });
     await wait(1500);
-    const file = page || 'start', long = await run('return document.documentElement.scrollHeight - innerHeight'), steps = page ? 8 : 16, wide = new Set();
+    const file = page || 'start', long = await run('return document.documentElement.scrollHeight - innerHeight'), steps = 8, wide = new Set();
     await shot(`${file}-00`);
     for (let i = 1; i <= steps; i++) {
       await run(`scrollTo({ top: ${Math.round((long * i) / steps)}, behavior: 'instant' })`);
-      await wait(page ? 250 : 900);
+      await wait(250);
       if (await run('return document.documentElement.scrollWidth > innerWidth + 1')) wide.add(i);
-      if (!page || i === 3) await shot(`${file}-${String(i).padStart(2, '0')}`);
+      if (i === 3) await shot(`${file}-${String(i).padStart(2, '0')}`);
     }
-    // Safari once gave the box of the two pictures twice its height
-    const box = page ? 1 : await run('const b = document.getElementById("shots"), [w, h] = getComputedStyle(b).aspectRatio.split("/").map(Number); return document.documentElement.classList.contains("play") ? b.offsetHeight * w / h / b.offsetWidth : 1');
     await wait(1200);
     let pictures, tries = 0;
     do { if (tries) await wait(1000); pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)'); } while (pictures.length && ++tries < 15);
     const [width, height, copy] = await run('return [innerWidth, innerHeight, document.querySelectorAll("button.copy").length]');
-    if (!page) console.log(`     story ${await run('return document.documentElement.classList.contains("play")')}`);
-    if (pictures.length || wide.size || Math.abs(box - 1) > .03) bad++;
-    console.log(`${pictures.length || wide.size || Math.abs(box - 1) > .03 ? 'BAD' : 'ok '} /${page} ${width}x${height}, length ${long}, buttons ${copy}, broken pictures ${JSON.stringify(pictures)}, too wide at ${[...wide]}, picture box ${box}`);
+    // the start page has to show the download, the line for an AI and the picture without scrolling on a computer
+    const first = page ? true : await run('scrollTo(0, 0); return innerWidth < 961 || [".top .btn", "#ask .copy", ".app"].every((q) => document.querySelector(q).getBoundingClientRect().top < innerHeight)');
+    if (pictures.length || wide.size || !first) bad++;
+    console.log(`${pictures.length || wide.size || !first ? 'BAD' : 'ok '} /${page} ${width}x${height}, length ${long}, buttons ${copy}, broken pictures ${JSON.stringify(pictures)}, too wide at ${[...wide]}, first screen ${first}`);
   }
 } finally { await wd('DELETE', s).catch(() => {}); }
 process.exitCode = bad ? 1 : 0;

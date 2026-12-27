@@ -262,7 +262,7 @@ ${file in TWIN ? `<link rel="canonical" href="${SITE}/${file === 'index.html' ? 
 <link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants"><meta property="og:url" content="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">` : ''}
 ${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(facts).replaceAll('<', '\\u003c')}</script>` : ''}
 <style>${css}</style>
-<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header a"},"eagerness":"eager"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header a"},"eagerness":"immediate"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 ${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at ${AI}${TWIN[file]} -->` : ''}

@@ -174,7 +174,7 @@ ${text.slice(cut + 1).trim()}
   console.log(`built: public/ (${data.releases.length} versions, newest: ${latest.title})`);
 }
 
-function test() {
+async function test() {
   const ok = (what, yes) => { if (!yes) { console.error(`FAILED: ${what}`); process.exitCode = 1; } else console.log(`ok: ${what}`); };
   const one = () => [{ title: 'A', date: '2026-01-01T10:00', notes: [], files: [{ name: 'FireSend-a-setup.exe', size: 5, sha256: 'aa', links: { github: 'https://old' } }] }];
   const at = (x) => [{ name: 'FireSend-a-setup.exe', size: 5, url: 'https://new', ...x }];
@@ -193,7 +193,7 @@ function test() {
 }
 
 const [cmd, ...args] = process.argv.slice(2);
-if (cmd === 'test') test();
+if (cmd === 'test') await test();
 else {
   const data = JSON.parse(read('releases.json'));
   if (cmd === 'add') await add(data, args[0], args.slice(1));

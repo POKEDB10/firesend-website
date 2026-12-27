@@ -3,5 +3,8 @@
   "name": "firesend",
   "main": "worker.js",
   "compatibility_date": "2026-12-25",
+  // Cloudflare makes the DNS entries and certificates for these by itself. The workers.dev address stays, for tests.
+  "routes": [{ "pattern": "firesend.pokedb.site", "custom_domain": true }, { "pattern": "ai.pokedb.site", "custom_domain": true }],
+  "workers_dev": true,
   "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/*", "!/img/*"] }
 }

@@ -1,0 +1,8 @@
+[
+ ["HOST_KEY_UNKNOWN","You never trusted this server. Compare the key it shows, then trust it in the app or with `--accept-new`. No password was sent."],
+ ["HOST_KEY_MISMATCH","The server shows another key than before. Ask its admin before you go on. A known key can only be changed in the app."],
+ ["2 connections are saved: name one with --profile","FireSend doesn't guess which server you mean."],
+ ["--accept-new is refused in batch mode","Only a person in a terminal can trust a new server."],
+ ["Remote path not found","`rm` found nothing under this path."],
+ ["... is a folder; put sends one file","Use `sync` for folders."]
+]

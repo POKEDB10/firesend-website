@@ -1,0 +1,29 @@
+FireSend command line | Every command of the FireSend command line with examples, its answers as JSON, and how to use it in scripts.
+<section class="head"><div class="in say"><h1>Command line</h1><p>Every command, with examples to copy. The same engine as the app, for scripts and terminals.</p><div class="row"><a class="btn dark" href="download.html">Download the CLI</a></div></div>{{fire}}</section>
+<section><div class="in doc"><nav class="side" aria-label="On this page"><a href="#start">Start</a><a href="#commands">Commands</a><a href="#options">Options</a><a href="#scripts">In scripts</a><a href="#file">Sync file</a><a href="#errors">Messages</a></nav><div>
+<article id="start"><h2>Start</h2>
+<ol class="steps">
+<li><div><h3>Get firesend.exe</h3><p>The setup of the app brings it along, in <code>%LOCALAPPDATA%\FireSend Desktop</code>. Or <a href="download.html">download it alone</a> and unpack it where you like. Then open a terminal in that folder.</p></div></li>
+<li><div><h3>Choose your server</h3><p>Servers you saved in the app are there already. Without the app, <code>import-ssh-config</code> takes them from your OpenSSH config, or you name the server in the command.</p>
+<div class="code"><pre>firesend profiles
+firesend ls . --profile "My server"
+firesend ls . --host files.example.com --user mia --key C:\keys\web</pre><button class="copy" type="button">Copy</button></div></div></li>
+<li><div><h3>Trust the server once</h3><p>FireSend never talks to a server it doesn't know. The first time it shows the key and stops. Compare it with what your hosting company says, then trust it in the app, or in the terminal:</p>
+<div class="code"><pre>firesend ls . --profile "My server" --hostkey SHA256:... --accept-new</pre><button class="copy" type="button">Copy</button></div></div></li></ol></article>
+<article id="commands"><h2>Commands</h2><p>Words in &lt;angle brackets&gt; are yours to fill in, those in [square brackets] can be left out.</p>
+{{commands}}</article>
+<article id="options"><h2>Options</h2><p>They can stand anywhere in the command.</p><dl class="opts">{{options}}</dl></article>
+<article id="scripts"><h2>In scripts</h2><ul>
+<li>A command that did all its work ends with 0, any other with 1.</li>
+<li><code>--json</code> puts the answer on standard output and nothing else. Reasons for a failure are on standard error.</li>
+<li>A script can't trust a new server. Do that once by hand, as the same Windows user.</li>
+<li>Give <code>--profile</code> always, so the script still works when you save a second server.</li></ul>
+<div class="code"><pre>$plan = firesend sync .\site /var/www --profile "My server" --dry-run --json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "FireSend could not compare the folders" }
+"$($plan.totals.uploadNewCount) new files"
+firesend sync .\site /var/www --profile "My server"
+if ($LASTEXITCODE -ne 0) { throw "Not everything was sent" }</pre><button class="copy" type="button">Copy</button></div></article>
+<article id="file"><h2>A file for your sync</h2><p>Keep folders and direction in <code>firesend.yaml</code> and start it with <code>firesend sync --config firesend.yaml</code>. JSON with the same names works too.</p>
+<div class="code"><pre>{{yaml}}</pre><button class="copy" type="button">Copy</button></div><p>A setting it doesn't know stops the sync, so a typing mistake can't send or delete the wrong files. Patterns for files to leave out are not supported yet.</p></article>
+<article id="errors"><h2>Messages</h2><dl class="opts">{{errors}}</dl></article>
+</div></div></section>

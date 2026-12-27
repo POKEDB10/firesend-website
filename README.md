@@ -5,7 +5,7 @@ Plain files, no packages. `public/` is the finished site. `site.mjs` builds it (
 | Command | What it does |
 |---|---|
 | `node site.mjs` | builds `public/` |
-| `node site.mjs add "Test release 7" setup.exe portable.zip` | adds a version. Size and checksum are read from your files. The newest one goes to the top, the others move to "Older versions" |
+| `node site.mjs add "Test release 7" setup.exe portable.zip cli.zip` | adds a version. Size and checksum are read from your files. The newest one goes to the top, the others move to "Older versions" |
 | `node site.mjs fetch` | looks for the files on Rootz and GitHub, fills in the links, hides dead ones, builds |
 | `node site.mjs test` | checks the script |
 
@@ -34,6 +34,10 @@ If new links are saved but the site does not change, press "Retry build" in Clou
 GitHub stops the 6-hour timer after 60 days without a change in the repository; one click on "Enable workflow" starts it again. A new release starts the search in any case.
 
 Another web server works too: copy `public` into its web folder.
+
+## Two versions of each page
+`firesend.pokedb.site/cli` is for people, `ai.pokedb.site/firesend/cli` says the same as Markdown for AI assistants. `worker.js` looks who asks and sends assistants to theirs.
+The command guide is written once, in `src/commands.json`, `options.json`, `errors.json` and `tools.json`; both versions are made from it. The other texts for assistants are in `src/ai/`.
 
 ## Change something
 Text: `src/pages/` (first line of each file: title | description). Look: `src/style.css`. Pictures: `src/img/`. Then `node site.mjs`.

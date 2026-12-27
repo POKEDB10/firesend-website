@@ -1,6 +1,7 @@
-// Cloudflare reads this: which folder to show, and which page when an address does not exist.
+// Cloudflare reads this. public/ holds the pages; worker.js sends people and AI assistants to the version made for them.
 {
   "name": "firesend",
+  "main": "worker.js",
   "compatibility_date": "2026-12-25",
-  "assets": { "directory": "./public", "not_found_handling": "404-page" }
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/*", "!/img/*"] }
 }

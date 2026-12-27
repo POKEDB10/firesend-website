@@ -1,0 +1,49 @@
+// Who gets what. People get the pages; AI assistants get the same facts as Markdown, on ai.pokedb.site.
+//   firesend.pokedb.site/cli          the page, or for an assistant a detour to:
+//   ai.pokedb.site/firesend/cli       Markdown
+const AI = 'https://ai.pokedb.site';
+const TWIN = { '/': '', '/features': '/gui', '/help': '/gui', '/cli': '/cli', '/mcp': '/mcp', '/download': '/download' };
+const ALSO = { app: 'gui', features: 'gui', help: 'gui', install: 'download', downloads: 'download', assistants: 'mcp', index: '' };
+const MOVED = { '/how': '/features', '/ai': '/mcp' };
+// Programs that read a page for a person who asked, and those that read for training. Search engines (OAI-SearchBot, PerplexityBot,
+// Claude-SearchBot, Googlebot) are left out on purpose: they should show people the page for people.
+const AGENT = /claude-user|claude-code|claudebot|chatgpt-user|gptbot|perplexity-user|mistralai-user|duckassistbot|cohere-ai|meta-externalfetcher/i;
+const SAFE = { 'x-content-type-options': 'nosniff' };
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), accept = request.headers.get('accept') ?? '', path = url.pathname.replace(/(.)\/+$/, '$1').toLowerCase();
+    const agent = accept.includes('text/markdown') || AGENT.test(request.headers.get('user-agent') ?? '');
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Only GET\n', { status: 405, headers: { allow: 'GET, HEAD' } });
+
+    // A browser gets the same text as plain text, so it shows it instead of saving a file.
+    const markdown = async (file, status = 200) => {
+      const r = await env.ASSETS.fetch(new URL(`/ai${file}.md`, url));
+      if (!r.ok) return markdown('/index', 404);
+      return new Response(request.method === 'HEAD' ? null : r.body, { status, headers: { ...SAFE, 'content-type': `${accept.includes('text/html') ? 'text/plain' : 'text/markdown'}; charset=utf-8`, 'cache-control': 'public, max-age=300', vary: 'Accept, User-Agent' } });
+    };
+
+    if (url.hostname.startsWith('ai.')) {
+      if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } });
+      if (path === '/' || path === '/llms.txt') return markdown('/index');
+      const [, product, page = '', ...more] = path.replace(/\.(md|html|txt)$/, '').split('/');
+      if (product !== 'firesend' || more.length) return markdown('/index', 404);
+      const name = page === 'llms' ? '' : ALSO[page] ?? page;
+      return /^[a-z]*$/.test(name) ? markdown(name ? `/firesend/${name}` : '/firesend') : markdown('/index', 404);
+    }
+
+    if (MOVED[path]) return Response.redirect(new URL(MOVED[path], url), 301);
+    const twin = TWIN[path.replace(/\.html$/, '').replace(/^\/index$/, '/')];
+    if (twin !== undefined && agent) {
+      // Elsewhere (the address for tests) there is no second address, so the text comes right away.
+      if (url.hostname !== 'firesend.pokedb.site') return markdown(`/firesend${twin}`);
+      return new Response(null, { status: 302, headers: { location: `${AI}/firesend${twin}`, vary: 'Accept, User-Agent', 'cache-control': 'no-store' } });
+    }
+    const r = await env.ASSETS.fetch(request);
+    if (twin === undefined || !r.ok) return r;
+    const page = new Response(r.body, r);
+    page.headers.set('link', `<${AI}/firesend${twin}>; rel="alternate"; type="text/markdown"`);
+    page.headers.append('vary', 'Accept, User-Agent');
+    return page;
+  },
+};

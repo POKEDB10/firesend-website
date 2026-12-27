@@ -35,7 +35,7 @@ if (story && play) {
     k1 = tall ? Math.min(1.5, area / (ph + qh), (W - 32) / pw) : Math.min(1.5, area / ph, (W - 48) / (2 * pw)); way = Math.max(84, area * .27);
     ko = Math.min(k1, tall ? (area - way) / (ph + qh) : (Math.min(W - 48, 1480) * .3) / pw); size = tall ? Math.min(1.5, ko * 1.15) : Math.min(1.5, Math.max(1, ko / .6));
     heroY = hero.offsetTop + hero.offsetHeight + (tall ? 22 : 36); k0 = Math.min(k1, Math.max(.5, (H - heroY - 14) / (tall ? ph + qh : ph)));
-    shots.style.height = tall ? `${area}px` : ''; shotW = shots.offsetWidth; shotH = shots.offsetHeight; shotS = Math.min(1, area / shotH);
+    shotW = shots.offsetWidth; shotH = shots.offsetHeight; shotS = Math.min(1, area / shotH);
     markBox = { x: end.offsetLeft + mark.offsetLeft, y: end.offsetTop + mark.offsetTop, w: mark.offsetWidth };
     file.style.width = `${from.offsetWidth}px`; file.style.height = `${from.offsetHeight}px`;
   };

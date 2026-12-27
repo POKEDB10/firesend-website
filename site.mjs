@@ -4,7 +4,7 @@
 //   node site.mjs fetch                          look for the files on Rootz and GitHub, then build
 //   node site.mjs test                           check this script itself
 import { createHash } from 'node:crypto';
-import { copyFileSync, createReadStream, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createReadStream, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const here = import.meta.dirname, LIST = join(here, 'releases.json');
@@ -12,7 +12,8 @@ const read = (...p) => readFileSync(join(here, ...p), 'utf8');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const size = (n) => `${(n / 1e6).toFixed(1)} MB`;
 const day = (d) => new Date(d.slice(0, 10)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const kindOf = (name) => (/setup.*\.exe$/i.test(name) ? 'setup' : /\.zip$/i.test(name) ? 'portable' : 'other');
+const kindOf = (name) => (/setup.*\.exe$/i.test(name) ? 'setup' : /cli\.zip$/i.test(name) ? 'cli' : /\.zip$/i.test(name) ? 'portable' : 'other');
+const SITE = 'https://firesend.pokedb.site', AI = 'https://ai.pokedb.site/firesend';
 const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date));
 
 /* ---------- the hosts ---------- */
@@ -82,14 +83,14 @@ async function look(data) {
 
 async function add(data, title, paths) {
   if (!title || !paths.length) throw new Error('usage: node site.mjs add "Test release 7" <file> [<file> ...]');
-  const files = [];
+  const files = [], old = data.releases.find((r) => r.title === title);
   for (const p of paths) {
     const hash = createHash('sha256');
     for await (const part of createReadStream(p)) hash.update(part);
-    files.push({ name: basename(p), size: statSync(p).size, sha256: hash.digest('hex'), links: {} });
+    const sha256 = hash.digest('hex'), same = old?.files.find((f) => f.name === basename(p) && f.sha256 === sha256);
+    files.push({ name: basename(p), size: statSync(p).size, sha256, links: same?.links ?? {} });
   }
   const date = new Date(Math.max(...paths.map((p) => statSync(p).mtimeMs))).toISOString().slice(0, 16);
-  const old = data.releases.find((r) => r.title === title);
   data.releases = newestFirst([{ title, version: old?.version ?? data.releases[0]?.version ?? '0.0.0', date, notes: old?.notes ?? [], files }, ...data.releases.filter((r) => r !== old)]);
   console.log(`${title}: ${files.length} files added. Write what is new under "notes" in releases.json.`);
 }
@@ -98,9 +99,8 @@ async function add(data, title, paths) {
 
 const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: f.links[h.id] }));
 const KIND = {
-  setup: ['Setup', 'For most people. Installs in a few seconds, adds a Start menu entry and comes with an uninstaller.'],
-  portable: ['Portable copy', 'A ZIP file to unpack where you like, also on a USB stick. Servers and settings stay in its own folder. Passwords stay in Windows on that PC.'],
-  other: ['File', ''],
+  setup: ['Setup'], cli: ['Command line'],
+  portable: ['Portable copy'], other: ['File'],
 };
 const button = (links, text) => (links.length
   ? `<a class="btn" href="${esc(links[0].url)}" rel="noopener">${text}</a>` : '<span class="btn" aria-disabled="true">Not online yet</span>');
@@ -108,11 +108,13 @@ const mirrors = (links) => (links.length
   ? `<small>From ${esc(links[0].name)}.${links.length > 1 ? ` Backup: ${links.slice(1).map((l) => `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>`).join(', ')}` : ''}</small>` : '');
 const sum = (f) => `<div class="sum"><code>${esc(f.sha256)}</code><button class="copy" type="button">Copy</button></div>`;
 
+// Two things to choose from: the app and the command line. The portable copy is the app too, so it is a line in the app's card.
 function latestHtml(r, hosts) {
-  return r.files.map((f) => {
-    const [name, text] = KIND[kindOf(f.name)], links = linksOf(f, hosts);
-    return `<div class="card file"><h2>${name}</h2><p>${text}</p><div class="get">${button(links, `Download, ${size(f.size)}`)}${mirrors(links)}</div><details><summary>Checksum</summary><small>SHA-256 of ${esc(f.name)}</small>${sum(f)}</details></div>`;
-  }).join('\n');
+  const file = (kind) => r.files.find((f) => kindOf(f.name) === kind);
+  const card = (name, text, f, more = '') => { const links = linksOf(f, hosts); return `<div class="card file"><h2>${name}</h2><p>${text}</p><div class="get">${button(links, `Download, ${size(f.size)}`)}${mirrors(links)}</div>${more}<details><summary>Checksum</summary><small>SHA-256 of ${esc(f.name)}</small>${sum(f)}</details></div>`; };
+  const zip = file('portable'), at = zip && linksOf(zip, hosts)[0], cli = file('cli');
+  return [card('The app', 'With windows, lists and buttons. For most people. Installs in a few seconds, and brings the command line along.', file('setup') ?? r.files[0], at ? `<p class="also">Don't want to install? <a href="${esc(at.url)}" rel="noopener">Portable copy, ${size(zip.size)}</a>. Servers and settings stay in its own folder.</p>` : ''),
+    cli && card('The command line', 'One program for terminals and scripts. No installation. It knows the servers you saved in the app.', cli, '<p class="also"><a href="cli.html">Guide with every command</a></p>')].filter(Boolean).join('\n');
 }
 function olderHtml(list, hosts) {
   if (!list.length) return '<p>There is no older version yet.</p>';
@@ -122,17 +124,39 @@ ${r.notes.length > 1 ? `<ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
 </div></details>`).join('\n');
 }
 
-const MENU = [['features.html', 'Features'], ['help.html', 'Help'], ['download.html', 'Download']];
+/* ---------- the guide: one text, for people (HTML) and for assistants (Markdown) ---------- */
+
+const data = (f) => JSON.parse(read('src', f));
+const words = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); // the little Markdown the texts use
+const cell = (s) => String(s).replaceAll('|', '\\|');
+const YAML = 'profile: My server\nlocal_path: C:\\Users\\mia\\website\nremote_path: /var/www\nmode: push\ndelete_extraneous: false';
+const code = (s) => `<div class="code"><pre>${esc(s)}</pre><button class="copy" type="button">Copy</button></div>`;
+const commandsHtml = () => data('commands.json').map((g) => `<h3 class="group">${esc(g.group)}</h3>\n${g.items.map((c) => `<section class="cmd" id="${c.id}"><h4><code>${esc(c.use)}</code></h4><p>${words(c.what)}</p>${c.examples.length ? code(c.examples.join('\n')) : ''}${c.notes.length ? `<ul>${c.notes.map((n) => `<li>${words(n)}</li>`).join('')}</ul>` : ''}${c.json ? `<details><summary>Answer with --json</summary><pre class="out">${esc(c.json)}</pre>${c.jsonNote ? `<small>${words(c.jsonNote)}</small>` : ''}</details>` : ''}</section>`).join('\n')}`).join('\n');
+const commandsMd = () => data('commands.json').flatMap((g) => g.items).map((c) => `### \`${c.use}\`\n\n${c.what}\n${c.examples.length ? `\n\`\`\`powershell\n${c.examples.join('\n')}\n\`\`\`\n` : ''}${c.notes.length ? `\n${c.notes.map((n) => `- ${n}`).join('\n')}\n` : ''}${c.json ? `\nWith \`--json\`:${c.jsonNote ? ` ${c.jsonNote}` : ''}\n\n\`\`\`json\n${c.json}\n\`\`\`\n` : ''}`).join('\n');
+const list = (rows) => rows.map(([a, b]) => `<dt><code>${esc(a)}</code></dt><dd>${words(b)}</dd>`).join('');
+const table = (rows) => rows.map(([a, b]) => `| \`${cell(a)}\` | ${cell(b)} |`).join('\n');
+const toolTable = () => ['| Tool | Kind | What it does | Arguments |', '|---|---|---|---|', ...data('tools.json').map((t) => `| \`${t.name}\` | ${t.kind} | ${cell(t.what)} | ${t.args.map(([n, type, must, note]) => `${must ? `**${n}**` : n}: ${cell(type)}${note ? ` ${cell(note)}` : ''}`).join('; ') || 'none'} |`)].join('\n');
+const downloadsMd = (releases, hosts) => releases.map((r, i) => `## ${r.title}${i ? '' : ' (newest, take this one)'}\n\nVersion ${r.version}, ${r.date.slice(0, 10)}. ${r.notes.join('. ')}.\n\n${r.files.map((f) => { const links = linksOf(f, hosts); return `- **${{ setup: 'App, setup', portable: 'App, portable ZIP', cli: 'Command line, ZIP', other: 'File' }[kindOf(f.name)]}**: ${links.length ? links.map((l) => `[${f.name}](${l.url})`).join(' or ') : `${f.name}, not online yet`}, ${f.size} bytes, SHA-256 \`${f.sha256}\``; }).join('\n')}`).join('\n\n');
+
+const MENU = [['features.html', 'Features'], ['cli.html', 'CLI', 'wide'], ['mcp.html', 'AI', 'wide'], ['help.html', 'Help'], ['download.html', 'Download']];
+// which page for assistants says the same as a page for people
+const TWIN = { 'index.html': '', 'features.html': '/gui', 'help.html': '/gui', 'cli.html': '/cli', 'mcp.html': '/mcp', 'download.html': '/download' };
 function build(data) {
   const [latest, ...older] = newestFirst(data.releases), setup = latest.files.find((f) => kindOf(f.name) === 'setup') ?? latest.files[0];
+  const tools = JSON.parse(read('src', 'tools.json')), errors = JSON.parse(read('src', 'errors.json')), options = JSON.parse(read('src', 'options.json'));
   const fill = {
     latest: () => latestHtml(latest, data.hosts), older: () => olderHtml(older, data.hosts), title: () => esc(latest.title), version: () => esc(latest.version), date: () => day(latest.date),
-    notes: () => latest.notes.map((n) => `<li>${esc(n)}</li>`).join(''), setupName: () => esc(setup.name), setupSize: () => size(setup.size),
+    notes: () => latest.notes.map((n) => `<li>${esc(n)}</li>`).join(''), setupName: () => esc(setup.name), setupSize: () => size(setup.size), setupSum: () => setup.sha256.toUpperCase(),
+    site: () => SITE, ai: () => AI, yaml: () => YAML, commands: commandsHtml, commandsMd, options: () => list(options), optionsMd: () => table(options), errors: () => list(errors), errorsMd: () => table(errors),
+    toolCount: () => tools.length, toolTable, toolList: () => list(tools.map((t) => [t.name.replace('firesend_', ''), t.what.split('. ')[0].replace(/\.?$/, '.')])), downloadsMd: () => downloadsMd([latest, ...older], data.hosts),
   };
   fill.fire = () => '<div class="fire" aria-hidden="true"><i></i><i></i><i></i></div>';
-  const put = (s) => s.replace(/\{\{(\w+)\}\}/g, (all, k) => { if (!fill[k]) throw new Error(`unknown word ${all}`); return fill[k](); });
+  // A picture of the app, always whole: a small window for phones, so its text stays readable, and up to 3840 x 2400 for everything else.
+  const picture = (name, alt, how) => `<picture><source media="(max-width:759px),(orientation:portrait) and (max-width:1100px)" srcset="img/${name}-m.webp" width="2460" height="1620"><img src="img/${name}-1840.webp" srcset="img/${name}-1840.webp 1840w, img/${name}-3840.webp 3840w" sizes="(max-width:1240px) 90vw, 1200px" width="3840" height="2400" alt="${alt}" ${how}></picture>`;
+  const put = (s) => s.replace(/\{\{(pic|shot) (\w+) \| ([^}]+)\}\}/g, (all, how, name, alt) => (how === 'pic' ? picture(name, alt, 'decoding="async" fetchpriority="low"') : `<a class="shot" href="img/${name}-3840.webp" title="Open in full size">${picture(name, alt, 'loading="lazy"')}</a>`))
+    .replace(/\{\{(\w+)\}\}/g, (all, k) => { if (!fill[k]) throw new Error(`unknown word ${all}`); return fill[k](); });
   const css = read('src', 'style.css').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, ''), js = read('src', 'site.js');
-  const nav = (here) => MENU.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const nav = (here) => MENU.map(([h, t, c]) => `<a href="${h}"${c ? ` class="${c}"` : ''}${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   mkdirSync(join(here, 'public', 'img'), { recursive: true });
   // Cloudflare serves how.html as /how and answers anything else with a detour. A missing page can be in any folder, so its links start at the top.
   const cloud = process.env.WORKERS_CI || process.env.CF_PAGES;
@@ -151,26 +175,37 @@ function build(data) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f0592a">
 <link rel="icon" href="img/icon.png">
+${file in TWIN ? `<link rel="canonical" href="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">
+<link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants">` : ''}
 <script>if(!localStorage.getItem('still')&&matchMedia('not all and (max-height:479px) and (orientation:landscape)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('play')</script>
 <style>${css}</style>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at ${AI}${TWIN[file]} -->` : ''}
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar hot"><nav class="in" aria-label="Main">${brand}${nav(file)}</nav></header>
 <main id="main">
 ${text.slice(cut + 1).trim()}
 </main>
-<footer class="coal"><div class="in">${brand}${nav(file)}<button class="copy" id="still" type="button">Stop animations</button><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
+<footer class="coal"><div class="in">${brand}${nav(file)}<a href="${AI}">For AI assistants</a><button class="copy" id="still" type="button">Stop animations</button><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
 <script>${js}</script>
 </body>
 </html>
 `), file));
   }
+  // The same facts for AI assistants. worker.js decides who gets which.
+  const page = (f) => put(read('src', 'ai', f)).replaceAll('&#39;', "'"), md = (f, text) => { if (/\{\{|undefined/.test(text)) throw new Error(`unfinished: ${f}`); writeFileSync(join(here, 'public', f), text.trimEnd() + '\n'); };
+  mkdirSync(join(here, 'public', 'ai', 'firesend'), { recursive: true });
+  md('ai/index.md', page('index.md')); md('ai/firesend.md', page('firesend.md')); md('llms.txt', page('firesend.md'));
+  for (const f of ['mcp', 'cli', 'gui', 'download']) md(`ai/firesend/${f}.md`, page(`firesend/${f}.md`));
+  md('ai/firesend/all.md', ['firesend.md', ...['gui', 'cli', 'mcp', 'download'].map((f) => `firesend/${f}.md`)].map(page).join('\n\n---\n\n'));
+  writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(TWIN).map((f) => `<url><loc>${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc></url>`).join('\n')}\n</urlset>\n`);
+  rmSync(join(here, 'public', '_redirects'), { force: true }); // worker.js does this now
   for (const f of readdirSync(join(here, 'src', 'img'))) copyFileSync(join(here, 'src', 'img', f), join(here, 'public', 'img', f));
   // Pictures may stay in the browser for a week (Cloudflare reads this file).
   writeFileSync(join(here, 'public', '_headers'), '/img/*\n  Cache-Control: public, max-age=604800\n');
-  writeFileSync(join(here, 'public', '_redirects'), '/how /features 301\n');
   console.log(`built: public/ (${data.releases.length} versions, newest: ${latest.title})`);
 }
 
@@ -190,6 +225,21 @@ async function test() {
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
   ok('newest first', newestFirst([{ date: '2026-01-01T10:00' }, { date: '2026-01-01T11:00' }])[0].date.endsWith('11:00'));
   ok('names cannot bring code into the page', !olderHtml([{ title: '<script>', date: '2026-01-01', notes: ['<b>'], files: [] }], hosts).includes('<script>'));
+
+  // the router, with a stand-in for Cloudflare's files
+  const worker = (await import('./worker.js')).default, ASSETS = { fetch: async (q) => { const p = new URL(q.url ?? q).pathname; return /nothing/.test(p) ? new Response('', { status: 404 }) : new Response(p, { headers: { 'content-type': 'text/html' } }); } };
+  const ask = async (address, accept = 'text/html', agent = 'Mozilla/5.0') => { const a = await worker.fetch(new Request(address, { headers: { accept, 'user-agent': agent } }), { ASSETS }); return `${a.status} ${a.headers.get('location') ?? await a.text()} ${a.headers.get('content-type')?.split(';')[0]}`; };
+  const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';
+  ok('a person gets the page', await ask(`${F}/cli`) === '200 /cli text/html');
+  ok('an assistant is sent to its version, by name', (await ask(`${F}/cli`, '*/*', claude)).startsWith(`302 ${AI}/cli`));
+  ok('and by asking for Markdown', (await ask(`${F}/`, 'text/markdown, */*')).startsWith(`302 ${AI} `));
+  ok('a search engine sees the page for people', await ask(`${F}/mcp`, '*/*', 'Mozilla/5.0 (compatible; OAI-SearchBot/1.0)') === '200 /mcp text/html');
+  ok('ai.: Markdown for assistants', await ask(`${AI}/mcp`, '*/*') === '200 /ai/firesend/mcp.md text/markdown');
+  ok('ai.: a browser shows it as text', await ask(`${AI}/mcp.md`) === '200 /ai/firesend/mcp.md text/plain');
+  ok('ai.: the overview', await ask(AI, '*/*') === '200 /ai/firesend.md text/markdown' && await ask(`${AI}/help/`, '*/*') === '200 /ai/firesend/gui.md text/markdown');
+  ok('ai.: a wrong address answers 404 with the list', (await ask(`${AI}/nothing`, '*/*')).startsWith('404 /ai/index.md') && (await ask(`${AI}/../x`, '*/*')).startsWith('404'));
+  ok('the test address needs no second address', (await ask('https://firesend.example.workers.dev/cli', '*/*', claude)).startsWith('200 /ai/firesend/cli.md'));
+  ok('old addresses still work', (await ask(`${F}/how`)).startsWith(`301 ${F}/features`));
 }
 
 const [cmd, ...args] = process.argv.slice(2);

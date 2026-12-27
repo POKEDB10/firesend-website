@@ -1,0 +1,17 @@
+[
+ ["--profile <name or id>","The saved server to use. Needed as soon as more than one is saved."],
+ ["--json","The answer as JSON on standard output. Messages and errors go to standard error."],
+ ["--host <address>","A server that is not saved, for this one command."],
+ ["--port <number>","Its port, 22 if you leave it out."],
+ ["--user <name>","Its user, `root` if you leave it out."],
+ ["--key <file>","A private key file."],
+ ["--password <text>","A password. Other programs on the PC can see it while the command runs, and your terminal remembers it. A saved server or a key is safer."],
+ ["--mode <push, pull or twoway>","Direction of `sync`."],
+ ["--dry-run","`sync` shows its plan and changes nothing."],
+ ["--delete","`sync` also deletes what the source side does not have."],
+ ["--config <file>","`sync` reads folders and options from a file."],
+ ["--hostkey <SHA256:...>","Go on only if the server shows exactly this key. It compares and stores nothing."],
+ ["--accept-new","Store the key of a server you never used before. Works only when a person runs the command in a terminal, and never replaces a known key."],
+ ["--db <file>","Another database than the one of the app."],
+ ["--help, --version","Help, version."]
+]

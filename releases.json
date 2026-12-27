@@ -13,7 +13,7 @@
     {
       "title": "Test release 6",
       "version": "0.3.1",
-      "date": "2026-12-27T13:41",
+      "date": "2026-12-27T14:28",
       "notes": [
         "The setup finds an installed FireSend and offers Update, Repair, Reinstall and Uninstall",
         "It shows what it is doing, and puts the old version back if something goes wrong",
@@ -37,6 +37,15 @@
           "sha256": "e914809eec171bdfd151f3e0d09bee870a5b618edb918dffc6c584938ce6d8b6",
           "links": {
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test6b-2026-12-27-cli.zip",
+          "size": 8114530,
+          "sha256": "6962ba2367efaaf5415fee9f6afe5f8e1d5b2e3dffbafb604d40f54032b652a7",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-cli.zip"
           },
           "gone": []
         }

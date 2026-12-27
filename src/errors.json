@@ -4,5 +4,6 @@
  ["2 connections are saved: name one with --profile","FireSend doesn't guess which server you mean."],
  ["--accept-new is refused in batch mode","Only a person in a terminal can trust a new server."],
  ["Remote path not found","`rm` found nothing under this path."],
- ["... is a folder; put sends one file","Use `sync` for folders."]
+ ["... is a folder; put sends one file","Use `sync` for folders."],
+ ["Warning: SHA-256 unverified (size matched)","The file arrived with the right size. Its checksum could not be compared, because this connection may run no commands on the server. Servers from `import-ssh-config` and `--host` start that way."]
 ]

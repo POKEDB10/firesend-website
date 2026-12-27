@@ -12,7 +12,8 @@ const read = (...p) => readFileSync(join(here, ...p), 'utf8');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const size = (n) => `${(n / 1e6).toFixed(1)} MB`;
 const day = (d) => new Date(d.slice(0, 10)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const kindOf = (name) => (/setup.*\.exe$/i.test(name) ? 'setup' : /cli\.zip$/i.test(name) ? 'cli' : /\.zip$/i.test(name) ? 'portable' : 'other');
+const kindOf = (name) => (/setup.*\.exe$/i.test(name) ? 'setup' : /cli-linux.*\.tar\.gz$/i.test(name) ? 'cliLinux' : /cli\.zip$/i.test(name) ? 'cli' : /\.zip$/i.test(name) ? 'portable' : 'other');
+const GLIBC = '2.34'; // the oldest C library the Linux file runs with, as tools/build-linux-cli.sh says
 const SITE = 'https://firesend.pokedb.site', AI = 'https://ai.pokedb.site/firesend';
 const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -99,7 +100,7 @@ async function add(data, title, paths) {
 
 const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: f.links[h.id] }));
 const KIND = {
-  setup: ['Setup'], cli: ['Command line'],
+  setup: ['Setup'], cli: ['Command line, Windows'], cliLinux: ['Command line, Linux'],
   portable: ['Portable copy'], other: ['File'],
 };
 const button = (links, text) => (links.length
@@ -112,9 +113,9 @@ const sum = (f) => `<div class="sum"><code>${esc(f.sha256)}</code><button class=
 function latestHtml(r, hosts) {
   const file = (kind) => r.files.find((f) => kindOf(f.name) === kind);
   const card = (name, text, f, more = '') => { const links = linksOf(f, hosts); return `<div class="card file"><h2>${name}</h2><p>${text}</p><div class="get">${button(links, `Download, ${size(f.size)}`)}${mirrors(links)}</div>${more}<details><summary>Checksum</summary><small>SHA-256 of ${esc(f.name)}</small>${sum(f)}</details></div>`; };
-  const zip = file('portable'), at = zip && linksOf(zip, hosts)[0], cli = file('cli');
+  const zip = file('portable'), at = zip && linksOf(zip, hosts)[0];
   return [card('The app', 'With windows, lists and buttons. For most people. Installs in a few seconds, and brings the command line along.', file('setup') ?? r.files[0], at ? `<p class="also">Don't want to install? <a href="${esc(at.url)}" rel="noopener">Portable copy, ${size(zip.size)}</a>. Servers and settings stay in its own folder.</p>` : ''),
-    cli && card('The command line', 'One program for terminals and scripts. No installation. It knows the servers you saved in the app.', cli, '<p class="also"><a href="cli.html">Guide with every command</a></p>')].filter(Boolean).join('\n');
+    `<div class="card file"><h2>The command line</h2><p>For terminals and scripts, on Windows and Linux. Copy one line into a terminal, that's all.</p>${INSTALL}<p class="also"><a href="cli.html">Guide with every command</a></p></div>`].join('\n');
 }
 function olderHtml(list, hosts) {
   if (!list.length) return '<p>There is no older version yet.</p>';
@@ -123,6 +124,11 @@ ${r.notes.length > 1 ? `<ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
 <div class="two">${r.files.map((f) => { const links = linksOf(f, hosts); return `<div class="item"><h3>${KIND[kindOf(f.name)][0]}, ${size(f.size)}</h3><div class="get">${button(links, 'Download')}${mirrors(links)}</div><small>SHA-256 of ${esc(f.name)}</small>${sum(f)}</div>`; }).join('\n')}</div>
 </div></details>`).join('\n');
 }
+
+// One line per system. The scripts are src/install.ps1 and src/install.sh.
+const WINDOWS = `irm ${SITE}/install.ps1 | iex`, LINUX = `curl -fsSL ${SITE}/install.sh | sh`;
+const line = (s) => `<div class="code one"><pre>${esc(s)}</pre><button class="copy" type="button">Copy</button></div>`;
+const INSTALL = `<div class="os"><b>Windows, in PowerShell</b>${line(WINDOWS)}<b>Linux</b>${line(LINUX)}</div>`;
 
 /* ---------- the guide: one text, for people (HTML) and for assistants (Markdown) ---------- */
 
@@ -136,7 +142,7 @@ const commandsMd = () => data('commands.json').flatMap((g) => g.items).map((c) =
 const list = (rows) => rows.map(([a, b]) => `<dt><code>${esc(a)}</code></dt><dd>${words(b)}</dd>`).join('');
 const table = (rows) => rows.map(([a, b]) => `| \`${cell(a)}\` | ${cell(b)} |`).join('\n');
 const toolTable = () => ['| Tool | Kind | What it does | Arguments |', '|---|---|---|---|', ...data('tools.json').map((t) => `| \`${t.name}\` | ${t.kind} | ${cell(t.what)} | ${t.args.map(([n, type, must, note]) => `${must ? `**${n}**` : n}: ${cell(type)}${note ? ` ${cell(note)}` : ''}`).join('; ') || 'none'} |`)].join('\n');
-const downloadsMd = (releases, hosts) => releases.map((r, i) => `## ${r.title}${i ? '' : ' (newest, take this one)'}\n\nVersion ${r.version}, ${r.date.slice(0, 10)}. ${r.notes.join('. ')}.\n\n${r.files.map((f) => { const links = linksOf(f, hosts); return `- **${{ setup: 'App, setup', portable: 'App, portable ZIP', cli: 'Command line, ZIP', other: 'File' }[kindOf(f.name)]}**: ${links.length ? links.map((l) => `[${f.name}](${l.url})`).join(' or ') : `${f.name}, not online yet`}, ${f.size} bytes, SHA-256 \`${f.sha256}\``; }).join('\n')}`).join('\n\n');
+const downloadsMd = (releases, hosts) => releases.map((r, i) => `## ${r.title}${i ? '' : ' (newest, take this one)'}\n\nVersion ${r.version}, ${r.date.slice(0, 10)}. ${r.notes.join('. ')}.\n\n${r.files.map((f) => { const links = linksOf(f, hosts); return `- **${{ setup: 'App, setup', portable: 'App, portable ZIP', cli: 'Command line for Windows', cliLinux: 'Command line for Linux', other: 'File' }[kindOf(f.name)]}**: ${links.length ? links.map((l) => `[${f.name}](${l.url})`).join(' or ') : `${f.name}, not online yet`}, ${f.size} bytes, SHA-256 \`${f.sha256}\``; }).join('\n')}`).join('\n\n');
 
 const MENU = [['features.html', 'Features'], ['cli.html', 'CLI', 'wide'], ['mcp.html', 'AI', 'wide'], ['help.html', 'Help'], ['download.html', 'Download']];
 // which page for assistants says the same as a page for people
@@ -150,6 +156,12 @@ function build(data) {
     site: () => SITE, ai: () => AI, yaml: () => YAML, commands: commandsHtml, commandsMd, options: () => list(options), optionsMd: () => table(options), errors: () => list(errors), errorsMd: () => table(errors),
     toolCount: () => tools.length, toolTable, toolList: () => list(tools.map((t) => [t.name.replace('firesend_', ''), t.what.split('. ')[0].replace(/\.?$/, '.')])), downloadsMd: () => downloadsMd([latest, ...older], data.hosts),
   };
+  // The newest file of each system: a release may bring only one of them.
+  for (const [kind, word] of [['cli', 'cliWin'], ['cliLinux', 'cliLinux']]) {
+    const f = [latest, ...older].flatMap((r) => r.files).find((f) => kindOf(f.name) === kind);
+    fill[`${word}Url`] = () => f?.links.github ?? ''; fill[`${word}Sum`] = () => f?.sha256 ?? ''; fill[`${word}Size`] = () => (f ? size(f.size) : '');
+  }
+  Object.assign(fill, { install: () => INSTALL, installWindows: () => WINDOWS, installLinux: () => LINUX, glibc: () => GLIBC });
   fill.fire = () => '<div class="fire" aria-hidden="true"><i></i><i></i><i></i></div>';
   // A picture of the app, always whole: a small window for phones, so its text stays readable, and up to 3840 x 2400 for everything else.
   const picture = (name, alt, how) => `<picture><source media="(max-width:759px),(orientation:portrait) and (max-width:1100px)" srcset="img/${name}-m.webp" width="2460" height="1620"><img src="img/${name}-1840.webp" srcset="img/${name}-1840.webp 1840w, img/${name}-3840.webp 3840w" sizes="(max-width:1240px) 90vw, 1200px" width="3840" height="2400" alt="${alt}" ${how}></picture>`;
@@ -200,6 +212,10 @@ ${text.slice(cut + 1).trim()}
   md('ai/index.md', page('index.md')); md('ai/firesend.md', page('firesend.md')); md('llms.txt', page('firesend.md'));
   for (const f of ['mcp', 'cli', 'gui', 'download']) md(`ai/firesend/${f}.md`, page(`firesend/${f}.md`));
   md('ai/firesend/all.md', ['firesend.md', ...['gui', 'cli', 'mcp', 'download'].map((f) => `firesend/${f}.md`)].map(page).join('\n\n---\n\n'));
+  for (const f of ['install.ps1', 'install.sh']) { // Plain ASCII: PowerShell guesses the encoding of what it fetches.
+    const text = put(read('src', f)).replaceAll('&#39;', "'"); if (!/^[\x20-\x7e\n]+$/.test(text) || /\{\{|&(#\d+|[a-z]+);/.test(text)) throw new Error(`unfinished: ${f}`);
+    writeFileSync(join(here, 'public', f), text);
+  }
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(TWIN).map((f) => `<url><loc>${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc></url>`).join('\n')}\n</urlset>\n`);
   rmSync(join(here, 'public', '_redirects'), { force: true }); // worker.js does this now
@@ -239,6 +255,8 @@ async function test() {
   ok('ai.: the overview', await ask(AI, '*/*') === '200 /ai/firesend.md text/markdown' && await ask(`${AI}/help/`, '*/*') === '200 /ai/firesend/gui.md text/markdown');
   ok('ai.: a wrong address answers 404 with the list', (await ask(`${AI}/nothing`, '*/*')).startsWith('404 /ai/index.md') && (await ask(`${AI}/../x`, '*/*')).startsWith('404'));
   ok('the test address needs no second address', (await ask('https://firesend.example.workers.dev/cli', '*/*', claude)).startsWith('200 /ai/firesend/cli.md'));
+  ok('the install commands get plain text, whoever asks', await ask(`${F}/install.sh`, '*/*', 'curl/8') === '200 /install.sh text/plain' && await ask(`${F}/install.ps1`, '*/*', claude) === '200 /install.ps1 text/plain');
+  ok('each file is known by its name', ['a-setup.exe', 'a-portable.zip', 'a-cli.zip', 'a-cli-linux-x64.tar.gz', 'a.txt'].map(kindOf).join() === 'setup,portable,cli,cliLinux,other');
   ok('old addresses still work', (await ask(`${F}/how`)).startsWith(`301 ${F}/features`));
 }
 

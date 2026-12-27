@@ -32,6 +32,12 @@ export default {
       return /^[a-z]*$/.test(name) ? markdown(name ? `/firesend/${name}` : '/firesend') : markdown('/index', 404);
     }
 
+    // The install commands of the command line: text for every program that fetches them, and readable in a browser.
+    if (path === '/install.sh' || path === '/install.ps1') {
+      const r = await env.ASSETS.fetch(new URL(path, url));
+      return new Response(r.body, { status: r.status, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache' } });
+    }
+
     if (MOVED[path]) return Response.redirect(new URL(MOVED[path], url), 301);
     const twin = TWIN[path.replace(/\.html$/, '').replace(/^\/index$/, '/')];
     if (twin !== undefined && agent) {

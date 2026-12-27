@@ -1,6 +1,6 @@
 # FireSend, for AI assistants
 
-> FireSend is a free SFTP client for Windows 10 and 11 (64-bit). It comes as an app (GUI), a command line (`firesend.exe`) and an MCP server for assistants (`firesend.exe mcp --stdio`). Current version: {{version}}, "{{title}}", {{date}}.
+> FireSend is a free SFTP client. It comes as an app for Windows (GUI), a command line for Windows and Linux (`firesend`) and an MCP server for assistants (`firesend mcp --stdio`, part of the command line). Current version: {{version}}, "{{title}}", {{date}}.
 
 ## Read next
 
@@ -17,15 +17,15 @@ Pages for people, to give to the user: {{site}} (features: {{site}}/features, he
 ## Which one to use
 
 1. Tools named `firesend_...` are available to you: use them (MCP). They keep to what the user allowed.
-2. You have a terminal on the user's Windows PC, but no such tools: use the CLI, with `--json` and `--profile`.
+2. You have a terminal on the user's Windows or Linux computer, but no such tools: use the CLI, with `--json` and `--profile`. If it is missing, offer to install it: `{{installWindows}}` or `{{installLinux}}`.
 3. You have neither: explain the steps in the app, or suggest connecting you through MCP.
 
-All three share one list of saved servers per Windows user, and none of them shows you a password.
+All three share one list of saved servers per user of the computer, and none of them shows you a password.
 
 ## Facts
 
 - Protocol: SFTP (over SSH) only. FTP, FTPS, WebDAV and S3 are **not** supported yet. If the user has only an FTP login, say so.
-- Systems: Windows 10 and 11, 64-bit. There is no public Linux or macOS version.
+- Systems: the app runs on Windows 10 and 11, 64-bit. The command line and the MCP server also run on Linux (x86_64, glibc {{glibc}} or newer). Nothing for macOS or ARM yet.
 - Price: free, no account. License: GPL-3.0-or-later.
 - Not code-signed: Windows SmartScreen may warn at the first start. Let the user compare the SHA-256 from the download page before "Run anyway".
 - Sign-in: password, SSH key, keyboard-interactive with the saved password, SSH agent. Jump hosts work.

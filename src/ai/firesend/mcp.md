@@ -4,21 +4,26 @@
 
 ## Connect
 
-Command: `firesend.exe`, arguments: `mcp --stdio`. The setup installs it to `%LOCALAPPDATA%\FireSend Desktop\firesend.exe`.
+Command: `firesend`, arguments: `mcp --stdio`. It is part of the command line, for Windows and Linux:
 
-- Easiest: in the app under Settings, Advanced, "AI assistants (MCP)", "Set up an app".
+- Windows (PowerShell): `{{installWindows}}`
+- Linux (x86_64, glibc {{glibc}} or newer): `{{installLinux}}`
+
+The Windows app brings its own copy: `%LOCALAPPDATA%\FireSend Desktop\firesend.exe`.
+
+- In the Windows app: under Settings, Advanced, "AI assistants (MCP)", "Set up an app".
 - `firesend mcp install claude` (Claude Desktop), or `cursor`, `windsurf`, `vscode`, `copilot`, `antigravity`
-- Claude Code: `claude mcp add firesend -- "C:\Users\NAME\AppData\Local\FireSend Desktop\firesend.exe" mcp --stdio`
-- Codex: `codex mcp add firesend -- "C:\Users\NAME\AppData\Local\FireSend Desktop\firesend.exe" mcp --stdio`
-- By hand (VS Code uses the key `servers` and needs `"type": "stdio"`):
+- Claude Code: `claude mcp add firesend -- firesend mcp --stdio`
+- Codex: `codex mcp add firesend -- firesend mcp --stdio`
+- By hand; if the program does not find `firesend`, give the full path (VS Code uses the key `servers` and needs `"type": "stdio"`):
 
 ```json
-{ "mcpServers": { "firesend": { "command": "C:\\Users\\NAME\\AppData\\Local\\FireSend Desktop\\firesend.exe", "args": ["mcp", "--stdio"] } } }
+{ "mcpServers": { "firesend": { "command": "firesend", "args": ["mcp", "--stdio"] } } }
 ```
 
 - Over HTTP: `firesend mcp --http 127.0.0.1:41920`, POST JSON-RPC to `/mcp` with `Content-Type: application/json` and `Authorization: Bearer TOKEN`. TOKEN comes from the variable `FIRESEND_MCP_TOKEN` or the file named in `FIRESEND_MCP_TOKEN_FILE`; with neither, a random one is printed to standard error. Only this PC can reach it.
 
-The app the assistant runs in must be started again after the setup. Before the first use the user connects once in FireSend and trusts the server's key; you can't do that for them.
+The app the assistant runs in must be started again after the setup. Before the first use the user connects once and trusts the server's key, in the app or with `firesend ls . --profile NAME --hostkey SHA256:... --accept-new` in a terminal; you can't do that for them.
 
 ## What you may do
 
@@ -69,7 +74,7 @@ Kind: *reads* changes nothing, *changes* writes or starts a transfer, *destructi
 
 | Text | Meaning, and what to do |
 |---|---|
-| `HOST_KEY_UNKNOWN` | the user has not trusted this server yet: they connect once in the app |
+| `HOST_KEY_UNKNOWN` | the user has not trusted this server yet: they connect once, in the app or in a terminal (see Connect) |
 | `HOST_KEY_MISMATCH` | the server shows another key than before. Stop and tell the user; it may be an attack or a new server |
 | `Remote execution is disabled for profile` | the user unticked "Let FireSend run commands on this server" in this connection |
 | `Profile policy is ReadWriteNoDelete` | deletes are not allowed: "Full access" in the settings would allow them |

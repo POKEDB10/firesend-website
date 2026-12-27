@@ -5,7 +5,7 @@ Plain files, no packages. `public/` is the finished site. `site.mjs` builds it (
 | Command | What it does |
 |---|---|
 | `node site.mjs` | builds `public/` |
-| `node site.mjs add "Test release 7" setup.exe portable.zip cli.zip` | adds a version. Size and checksum are read from your files. The newest one goes to the top, the others move to "Older versions" |
+| `node site.mjs add "Test release 7" setup.exe portable.zip cli.zip cli-linux-x64.tar.gz` | adds a version. Size and checksum are read from your files. The newest one goes to the top, the others move to "Older versions" |
 | `node site.mjs fetch` | looks for the files on Rootz and GitHub, fills in the links, hides dead ones, builds |
 | `node site.mjs test` | checks the script |
 
@@ -34,6 +34,9 @@ If new links are saved but the site does not change, press "Retry build" in Clou
 GitHub stops the 6-hour timer after 60 days without a change in the repository; one click on "Enable workflow" starts it again. A new release starts the search in any case.
 
 Another web server works too: copy `public` into its web folder.
+
+## The install commands
+`src/install.ps1` and `src/install.sh` are what people run with one line. The build writes the address and checksum of the newest command line files into them, so a new release needs no change there.
 
 ## Two versions of each page
 `firesend.pokedb.site/cli` is for people, `ai.pokedb.site/firesend/cli` says the same as Markdown for AI assistants. `worker.js` looks who asks and sends assistants to theirs.

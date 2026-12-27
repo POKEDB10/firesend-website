@@ -11,6 +11,42 @@
   ],
   "releases": [
     {
+      "title": "Test release 8",
+      "version": "0.3.1",
+      "date": "2026-12-27T19:52",
+      "notes": [
+        "New commands you can type without a manual: firesend add web mia@example.com, firesend put site.zip web:/var/www/",
+        "firesend put and get take whole folders",
+        "AI assistants can save a new server for you. The password you type yourself"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test8-2026-12-27-setup.exe",
+          "size": 18580356,
+          "sha256": "74f12e8d7c380c6e89549b6c21bdc1676e7ae39218015bf6fbe78b9b427c75a3",
+          "links": {}
+        },
+        {
+          "name": "FireSend-test8-2026-12-27-portable.zip",
+          "size": 23093158,
+          "sha256": "6b0419251cc05a908233220b3cfa5473909a0eb4516f65850ba524379e7ec0a9",
+          "links": {}
+        },
+        {
+          "name": "FireSend-test8-2026-12-27-cli.zip",
+          "size": 7906853,
+          "sha256": "6683b12676ce06a48766717854cbe060e064ec78fa168a3cb411f3b0a6d283a2",
+          "links": {}
+        },
+        {
+          "name": "FireSend-test8-2026-12-27-cli-linux-x64.tar.gz",
+          "size": 8836155,
+          "sha256": "b7956c39520336cd5b3a46b1fa9f39763b937612542aed66d40a74952e8f0963",
+          "links": {}
+        }
+      ]
+    },
+    {
       "title": "Test release 7",
       "version": "0.3.1",
       "date": "2026-12-27T16:58",

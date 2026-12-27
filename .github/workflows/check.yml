@@ -1,0 +1,82 @@
+# Tries the live site and the install commands on other people's computers: "Run workflow" starts it.
+name: Try it everywhere
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: PowerShell 7
+        shell: pwsh
+        run: |
+          "PowerShell $($PSVersionTable.PSVersion)"
+          irm https://firesend.pokedb.site/install.ps1 | iex
+          firesend --version
+      - name: A new terminal finds it
+        shell: pwsh
+        run: |
+          $env:PATH = [Environment]::GetEnvironmentVariable('Path', 'User')
+          firesend --version
+          (Get-Command firesend).Source
+      - name: Windows PowerShell 5.1, over the installed one
+        shell: powershell
+        run: |
+          "PowerShell $($PSVersionTable.PSVersion)"
+          irm https://firesend.pokedb.site/install.ps1 | iex
+          firesend --version
+          @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -like '*FireSend CLI*' }).Count
+      - name: The command prompt (cmd)
+        shell: cmd
+        run: powershell -NoProfile -Command "irm https://firesend.pokedb.site/install.ps1 | iex"
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['rockylinux/rockylinux:9', 'almalinux:10', 'debian:13', 'ubuntu:22.04', 'opensuse/tumbleweed', 'archlinux:latest']
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          docker run --rm ${{ matrix.image }} sh -c '
+            command -v curl > /dev/null || { apt-get update -qq && apt-get install -y -qq curl ca-certificates; } > /dev/null 2>&1
+            command -v gzip > /dev/null && command -v tar > /dev/null || zypper -n -q install tar gzip > /dev/null 2>&1
+            . /etc/os-release; echo "$PRETTY_NAME"
+            curl -fsSL https://firesend.pokedb.site/install.sh | sh && firesend --version'
+  firefox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          geckodriver --port 4444 > /dev/null 2>&1 &
+          sleep 3
+          node check.mjs firefox http://127.0.0.1:4444 '{"browserName":"firefox","moz:firefoxOptions":{"args":["-headless"]}}'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: firefox, path: shots }
+  safari:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 > /dev/null 2>&1 &
+          sleep 3
+          node check.mjs safari http://127.0.0.1:4444 '{"browserName":"safari"}'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: safari, path: shots }
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          id=$(xcrun simctl list devices available | grep -E '^ +iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$id"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+          sudo safaridriver --enable
+          safaridriver -p 4444 > /dev/null 2>&1 &
+          sleep 5
+          node check.mjs iphone http://127.0.0.1:4444 "{\"browserName\":\"safari\",\"platformName\":\"iOS\",\"safari:useSimulator\":true,\"safari:deviceUDID\":\"$id\"}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: iphone, path: shots }

@@ -9,6 +9,7 @@ Plain files, no packages. `public/` is the finished site. `site.mjs` builds it (
 | `node site.mjs fetch` | looks for the files on GitHub, lets Rootz copy what it does not have, fills in the links, hides dead ones, builds |
 | `node site.mjs tell` | tells Bing and other search engines that the pages changed (GitHub does this after each change) |
 | `node site.mjs test` | checks the script |
+| `check.mjs` | opens the live site in real browsers (Firefox, Safari, iPhone) and runs the install commands on fresh computers: Actions, "Try it everywhere", Run workflow |
 
 ## A new version
 1. `node site.mjs add "Name" <files>`, then write what is new under `notes` in `releases.json`.

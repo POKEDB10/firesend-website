@@ -121,7 +121,7 @@ ${r.notes.length > 1 ? `<ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
 </div></details>`).join('\n');
 }
 
-const MENU = [['features.html', 'Features'], ['how.html', 'How it works'], ['help.html', 'Help'], ['download.html', 'Download']];
+const MENU = [['features.html', 'Features'], ['help.html', 'Help'], ['download.html', 'Download']];
 function build(data) {
   const [latest, ...older] = newestFirst(data.releases), setup = latest.files.find((f) => kindOf(f.name) === 'setup') ?? latest.files[0];
   const fill = {
@@ -135,7 +135,7 @@ function build(data) {
   mkdirSync(join(here, 'public', 'img'), { recursive: true });
   // Cloudflare serves how.html as /how and answers anything else with a detour. A missing page can be in any folder, so its links start at the top.
   const cloud = process.env.WORKERS_CI || process.env.CF_PAGES;
-  const tidy = (html, file) => { if (!cloud) return html; const h = html.replaceAll('href="index.html"', 'href="./"').replace(/href="(\w+)\.html/g, 'href="$1'); return file === '404.html' ? h.replace(/(href|src)="(?=[\w.])(?!https:)(\.\/)?/g, '$1="/') : h; };
+  const tidy = (html, file) => { if (!cloud) return html; const h = html.replaceAll('href="index.html"', 'href="./"').replace(/href="(\w+)\.html/g, 'href="$1'); return file === '404.html' ? h.replace(/(href|src)="(?=[\w.])(?!https:)(\.\/)?/g, '$1="/').replaceAll('url(img/', 'url(/img/') : h; };
   for (const file of readdirSync(join(here, 'src', 'pages'))) {
     // first line of a page: title | description
     const text = read('src', 'pages', file), cut = text.indexOf('\n'), [title, about] = text.slice(0, cut).split('|').map((s) => s.trim());
@@ -150,17 +150,17 @@ function build(data) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f0592a">
 <link rel="icon" href="img/icon.png">
-<script>if(localStorage.getItem('still'))document.documentElement.dataset.still=''</script>
+<script>if(!localStorage.getItem('still')&&matchMedia('(min-height:480px) and (prefers-reduced-motion:no-preference)').matches)document.documentElement.classList.add('play')</script>
 <style>${css}</style>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="bar"><nav class="in" aria-label="Main">${brand}${nav(file)}</nav></header>
+<header class="bar hot"><nav class="in" aria-label="Main">${brand}${nav(file)}</nav></header>
 <main id="main">
 ${text.slice(cut + 1).trim()}
 </main>
-<footer class="coal"><div class="in">${brand}${nav(file)}<button class="copy" id="still" type="button" aria-pressed="false">Stop animations</button><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
+<footer class="coal"><div class="in">${brand}${nav(file)}<button class="copy" id="still" type="button">Stop animations</button><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
 <script>${js}</script>
 </body>
 </html>
@@ -169,6 +169,7 @@ ${text.slice(cut + 1).trim()}
   for (const f of readdirSync(join(here, 'src', 'img'))) copyFileSync(join(here, 'src', 'img', f), join(here, 'public', 'img', f));
   // Pictures may stay in the browser for a week (Cloudflare reads this file).
   writeFileSync(join(here, 'public', '_headers'), '/img/*\n  Cache-Control: public, max-age=604800\n');
+  writeFileSync(join(here, 'public', '_redirects'), '/how /features 301\n');
   console.log(`built: public/ (${data.releases.length} versions, newest: ${latest.title})`);
 }
 

@@ -54,10 +54,16 @@ jobs:
         if: always()
         with: { name: firefox, path: shots }
   safari:
-    runs-on: macos-latest
+    # not macos-26: Safari paints nothing on that machine, not even example.com
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - run: |
+          # that machine asks for less motion, and then the start page rightly shows no story
+          defaults read com.apple.universalaccess reduceMotion || true
+          defaults write com.apple.universalaccess reduceMotion -bool false || sudo defaults write com.apple.universalaccess reduceMotion -bool false || true
+          defaults write com.apple.Accessibility ReduceMotionEnabled -int 0 || true
+          killall cfprefsd || true
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
           sleep 3
@@ -66,13 +72,14 @@ jobs:
         if: always()
         with: { name: safari, path: shots }
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - run: |
-          id=$(xcrun simctl list devices available | grep -E '^ +iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          id=$(xcrun simctl list devices available | grep -E '^ +iPhone 1[5-9]' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl list devices available | grep "$id"
-          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+          time xcrun simctl boot "$id"; time xcrun simctl bootstatus "$id" | tail -3
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
           sleep 5

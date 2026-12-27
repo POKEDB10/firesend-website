@@ -2,7 +2,7 @@
 //   node check.mjs <name> <address of the WebDriver> '<capabilities as JSON>'
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const [name, driver, caps] = process.argv.slice(2), SITE = 'https://firesend.pokedb.site';
+const [name, driver, caps] = process.argv.slice(2), SITE = process.env.SITE || 'https://firesend.pokedb.site';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function wd(method, path, body) {
   const r = await fetch(driver + path, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240_000) });
@@ -29,11 +29,14 @@ try {
       if (await run('return document.documentElement.scrollWidth > innerWidth + 1')) wide.add(i);
       if (!page || i === 3) await shot(`${file}-${String(i).padStart(2, '0')}`);
     }
+    // Safari once gave the box of the two pictures twice its height
+    const box = page ? 1 : await run('const b = document.getElementById("shots"), [w, h] = getComputedStyle(b).aspectRatio.split("/").map(Number); return document.documentElement.classList.contains("play") ? b.offsetHeight * w / h / b.offsetWidth : 1');
     await wait(1200);
     const pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)');
     const [width, height, copy] = await run('return [innerWidth, innerHeight, document.querySelectorAll("button.copy").length]');
-    if (pictures.length || wide.size) bad++;
-    console.log(`${pictures.length || wide.size ? 'BAD' : 'ok '} /${page} ${width}x${height}, length ${long}, buttons ${copy}, broken pictures ${JSON.stringify(pictures)}, too wide at ${[...wide]}`);
+    if (!page) console.log(`     story ${await run('return document.documentElement.classList.contains("play")')}`);
+    if (pictures.length || wide.size || Math.abs(box - 1) > .03) bad++;
+    console.log(`${pictures.length || wide.size || Math.abs(box - 1) > .03 ? 'BAD' : 'ok '} /${page} ${width}x${height}, length ${long}, buttons ${copy}, broken pictures ${JSON.stringify(pictures)}, too wide at ${[...wide]}, picture box ${box}`);
   }
 } finally { await wd('DELETE', s).catch(() => {}); }
 process.exitCode = bad ? 1 : 0;

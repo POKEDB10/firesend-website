@@ -33,6 +33,7 @@ try {
     const pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)');
     const [width, height, copy] = await run('return [innerWidth, innerHeight, document.querySelectorAll("button.copy").length]');
     if (pictures.length || wide.size) bad++;
+    if (!page) console.log(`     story ${await run('return document.documentElement.classList.contains("play")')}, less motion wanted ${await run('return matchMedia("(prefers-reduced-motion:reduce)").matches')}`);
     console.log(`${pictures.length || wide.size ? 'BAD' : 'ok '} /${page} ${width}x${height}, length ${long}, buttons ${copy}, broken pictures ${JSON.stringify(pictures)}, too wide at ${[...wide]}`);
   }
 } finally { await wd('DELETE', s).catch(() => {}); }

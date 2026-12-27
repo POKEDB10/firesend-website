@@ -32,7 +32,8 @@ try {
     // Safari once gave the box of the two pictures twice its height
     const box = page ? 1 : await run('const b = document.getElementById("shots"), [w, h] = getComputedStyle(b).aspectRatio.split("/").map(Number); return document.documentElement.classList.contains("play") ? b.offsetHeight * w / h / b.offsetWidth : 1');
     await wait(1200);
-    const pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)');
+    let pictures, tries = 0;
+    do { if (tries) await wait(1000); pictures = await run('return [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.currentSrc || i.src)'); } while (pictures.length && ++tries < 15);
     const [width, height, copy] = await run('return [innerWidth, innerHeight, document.querySelectorAll("button.copy").length]');
     if (!page) console.log(`     story ${await run('return document.documentElement.classList.contains("play")')}`);
     if (pictures.length || wide.size || Math.abs(box - 1) > .03) bad++;

@@ -27,7 +27,8 @@
           "size": 18707633,
           "sha256": "8b278ff48a69370c84eaa71134385b665842850e6ac50856b822a1d4b79149c1",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-setup.exe"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-setup.exe",
+            "rootz": "https://rootz.so/d/1o2J3A"
           },
           "gone": []
         },
@@ -36,7 +37,8 @@
           "size": 23293399,
           "sha256": "e914809eec171bdfd151f3e0d09bee870a5b618edb918dffc6c584938ce6d8b6",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-portable.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-portable.zip",
+            "rootz": "https://rootz.so/d/1s49qa"
           },
           "gone": []
         },
@@ -45,7 +47,8 @@
           "size": 7814942,
           "sha256": "45429d823ed4a017cb6594bdcaaa247f2aa6181b9f06e92d10130aad54bcd6b8",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli.zip",
+            "rootz": "https://rootz.so/d/1w60i8"
           },
           "gone": []
         },
@@ -54,7 +57,8 @@
           "size": 8766996,
           "sha256": "64b3597981aca54cd69a79cf1918c409d275f00f5ccf319570b8f424f075a7f4",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli-linux-x64.tar.gz"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli-linux-x64.tar.gz",
+            "rootz": "https://rootz.so/d/jPm0u"
           },
           "gone": []
         }

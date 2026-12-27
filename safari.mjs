@@ -8,7 +8,4 @@ const look = async (n) => { await wait(1500); writeFileSync(`shots/${n}-wd.png`,
   console.log(n, JSON.stringify(await run(`const h = document.querySelector('h1'), c = h && getComputedStyle(h), r = h && h.getBoundingClientRect(); let up = [], e = h; while (e) { const k = getComputedStyle(e); up.push(e.tagName + ' o=' + k.opacity + ' v=' + k.visibility + ' d=' + k.display); e = e.parentElement; } return { vis: document.visibilityState, h: h && h.textContent, r: r && [r.x, r.y, r.width, r.height], up, play: document.documentElement.className }`))); };
 await wd('POST', `${s}/url`, { url: 'https://example.com/' }); await look('example');
 await wd('POST', `${s}/url`, { url: 'https://firesend.pokedb.site/help' }); await look('help');
-const css = { noblip: '*{clip-path:none!important}', nosticky: '.bar{position:static!important}', noclip: 'body{overflow:visible!important}', nofire: '.fire{display:none!important}', nofont: '*{font-family:Helvetica!important;text-wrap:wrap!important}', noscheme: ':root{color-scheme:light!important}' };
-for (const [n, c] of Object.entries(css)) { await run(`const t = document.createElement('style'); t.textContent = ${JSON.stringify(c)}; document.head.append(t)`); await look('help-' + n); }
-await run(`document.querySelectorAll('style').forEach((x) => x.remove())`); await look('help-nostyle');
 await wd('DELETE', s);

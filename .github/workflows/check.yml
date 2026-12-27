@@ -2,7 +2,7 @@ name: Try it everywhere
 on: workflow_dispatch
 jobs:
   safari:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - run: |

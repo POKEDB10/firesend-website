@@ -151,7 +151,7 @@ function build(data) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f0592a">
 <link rel="icon" href="img/icon.png">
-<script>if(!localStorage.getItem('still')&&matchMedia('(min-height:480px) and (prefers-reduced-motion:no-preference)').matches)document.documentElement.classList.add('play')</script>
+<script>if(!localStorage.getItem('still')&&matchMedia('not all and (max-height:479px) and (orientation:landscape)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('play')</script>
 <style>${css}</style>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"./*"},"eagerness":"moderate"}]}</script>
 </head>

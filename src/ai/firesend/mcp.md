@@ -28,7 +28,7 @@ The app the assistant runs in must be started again after the setup.
 
 ## Add a server
 
-`firesend_add_connection` with `name`, `host`, `username` and maybe `port` saves the address. **Never ask for the password**: there is no field for it. Then tell the user what `next_step` says: they type `firesend login NAME` in a terminal, or open the server in the app. They see the fingerprint, trust it and enter the password there; you can't do that for them. Until then the server is refused with `HOST_KEY_UNKNOWN`. Commands on a server you added stay off until the user ticks them in the app.
+`firesend_add_connection` with `name`, `host`, `username` and maybe `port` saves the address. **Never ask for the password**: there is no field for it. Then tell the user what `next_step` says: they type `firesend login NAME` in a terminal, or open the server in the app. They see the fingerprint, trust it and enter the password there; you can't do that for them. Until then the server is refused with `HOST_KEY_UNKNOWN`. Commands on a server you added stay off until the user ticks them in the app. A server that is saved already can't be added a second time by you.
 
 ## What you may do
 

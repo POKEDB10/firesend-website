@@ -19,7 +19,7 @@ One line, no questions, no administrator or root, no other packages. Ask the use
 
 - Write the server before the path: `firesend ls web:/var/www --json`. The names: `firesend servers --json`. Without a name a command works only while exactly one server is saved.
 - Always pass `--json`. Exit code: 0 = all work done, 1 = anything else. The JSON is on standard output, the reason for a failure on standard error (plain text, `Command failed: ...`).
-- It asks questions only when a person sits at a terminal, so it never hangs waiting for you. That also means `rm` deletes at once when you run it.
+- With `--json` it never asks anything, so it never hangs waiting for you. That also means `rm` deletes at once when you run it. `rm` has no dry run: look with `ls` first.
 - `put` and `get` take folders too.
 - Not possible: running shell commands on the server (use `ssh`), wildcards in paths, more than one file or folder in `get` and `put` (use a folder).
 

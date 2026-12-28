@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 9",
+      "version": "0.3.1",
+      "date": "2026-12-28T06:00",
+      "notes": [
+        "Connecting to a server far away takes almost 40% less time",
+        "1,000 small files to a server far away: 6 seconds instead of 41",
+        "If a connection drops or you cancel, your good file always stays"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test9-2026-12-28-setup.exe",
+          "size": 18702567,
+          "sha256": "d9c29566bb9d6df418b2b9462be821e5fe528ed1f92a0d8564e70aaf709e856d",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test9-2026-12-28-portable.zip",
+          "size": 23307827,
+          "sha256": "7d16aa2ec2276ef4f6b15208426de1016e8ba67036f36381d2f03dd2938b8c77",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test9-2026-12-28-cli.zip",
+          "size": 8008609,
+          "sha256": "ee0f514f70ac315599cd5b48f8823a3994c075df29d41292131926905b08c076",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test9-2026-12-28-cli-linux-x64.tar.gz",
+          "size": 8921933,
+          "sha256": "267d8a40fd05726d0c9591d239e621ef80fbabe948b36449fa4e2ca145efa06e",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 8",
       "version": "0.3.1",
       "date": "2026-12-27T19:52",

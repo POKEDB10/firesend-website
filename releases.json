@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 10",
+      "version": "0.3.1",
+      "date": "2026-12-28T11:11",
+      "notes": [
+        "Fixed: a finished transfer could stay at 100 % forever",
+        "A big file on a shaky line goes on as long as it gets further",
+        "Retry goes on where the transfer stopped"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test10-2026-12-28-setup.exe",
+          "size": 18785245,
+          "sha256": "460afda83f702385d185189b54928bb872418c2598f7bfc9e4742ab12aca6770",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test10-2026-12-28-portable.zip",
+          "size": 23413067,
+          "sha256": "bcce658d8820489379159c498ba7853260128e3bd36e9db5ce0f2b1fc2f08beb",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test10-2026-12-28-cli.zip",
+          "size": 8057248,
+          "sha256": "e11827725e38378380cb6120d6e28508bc47f3f54fdd6edd64c14a5fc1857426",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test10-2026-12-28-cli-linux-x64.tar.gz",
+          "size": 8966046,
+          "sha256": "5bc77e9305f0da5abcf491d9897601a7c77c8a4a013884bb5717452ed9c2f882",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 9",
       "version": "0.3.1",
       "date": "2026-12-28T06:00",

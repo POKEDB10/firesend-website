@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 14",
+      "version": "0.3.1",
+      "date": "2026-12-29T16:20",
+      "notes": [
+        "Steady speed while a big file goes up",
+        "Stats are live, films on this PC open at once",
+        "New look for both folder trees"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test14-2026-12-29-setup.exe",
+          "size": 19282097,
+          "sha256": "bd3bb12e7b885f088147967d9d45398e34bed0a84f85d443a8ad073656fa2a31",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test14-2026-12-29-portable.zip",
+          "size": 24135405,
+          "sha256": "ea7ba2554d1fb0bebd719d5d9816daedb2c4e76394f8ea43b13286fa982bc8fc",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test14-2026-12-29-cli.zip",
+          "size": 8440612,
+          "sha256": "60d45f7e2ca301901a65eebb0401d058294a3912021f02a6b372b25edda91b37",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test14-2026-12-29-cli-linux-x64.tar.gz",
+          "size": 9326672,
+          "sha256": "ad73ee4c641a522d27dc44e75dc8ae26d9bf288ce860ed2bba8390bbc04092b0",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 13",
       "version": "0.3.1",
       "date": "2026-12-29T10:16",

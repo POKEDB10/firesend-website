@@ -186,7 +186,8 @@ ${r.notes.length > 1 ? `<ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}
 
 // One line per system. The scripts are src/install.ps1 and src/install.sh.
 const WINDOWS = `irm ${SITE}/install.ps1 | iex`, LINUX = `curl -fsSL ${SITE}/install.sh | sh`;
-const line = (s) => `<div class="code one"><pre>${esc(s)}</pre><button class="copy" type="button">Copy</button></div>`;
+// Ad blockers warn when a page itself copies a line that ends in iex, whoever's it is: there the button marks it, and the visitor copies.
+const line = (s) => `<div class="code one"><pre>${esc(s)}</pre><button class="copy" type="button"${/\biex\b/.test(s) ? ' data-mark' : ''}>${/\biex\b/.test(s) ? 'Select' : 'Copy'}</button></div>`;
 const INSTALL = `<div class="os"><b>Windows, in PowerShell</b>${line(WINDOWS)}<b>Linux</b>${line(LINUX)}</div>`;
 
 /* ---------- the guide: one text, for people (HTML) and for assistants (Markdown) ---------- */
@@ -341,10 +342,12 @@ async function test() {
   ok('an assistant is sent to its version, by name', (await ask(`${F}/cli`, '*/*', claude)).startsWith(`302 ${AI}/cli`));
   ok('and by asking for Markdown', (await ask(`${F}/`, 'text/markdown, */*')).startsWith(`302 ${AI} `));
   ok('a search engine sees the page for people', await ask(`${F}/mcp`, '*/*', 'Mozilla/5.0 (compatible; OAI-SearchBot/1.0)') === '200 /mcp text/html');
-  ok('ai.: Markdown for assistants', await ask(`${AI}/mcp`, '*/*') === '200 /ai/firesend/mcp.md text/markdown');
+  ok('ai.: Markdown for who asks for it', await ask(`${AI}/mcp`, 'text/markdown, */*') === '200 /ai/firesend/mcp.md text/markdown');
+  ok('ai.: plain text for every other program', await ask(`${AI}/mcp`, '*/*') === '200 /ai/firesend/mcp.md text/plain');
+  { const map = await ask('https://ai.pokedb.site/sitemap.xml', '*/*'); ok('ai.: every guide is in its sitemap', GUIDES.every((g) => map.includes(`${AI}/${g}<`)) && map.endsWith('application/xml')); }
   ok('ai.: a browser shows it as text', await ask(`${AI}/mcp.md`) === '200 /ai/firesend/mcp.md text/plain');
-  ok('ai.: the overview', await ask(AI, '*/*') === '200 /ai/firesend.md text/markdown' && await ask(`${AI}/help/`, '*/*') === '200 /ai/firesend/gui.md text/markdown');
-  ok('ai.: the long lists have pages of their own', await ask(`${AI}/commands`, '*/*') === '200 /ai/firesend/commands.md text/markdown' && await ask(`${AI}/tools`, '*/*') === '200 /ai/firesend/tools.md text/markdown');
+  ok('ai.: the overview', await ask(AI, '*/*') === '200 /ai/firesend.md text/plain' && await ask(`${AI}/help/`, '*/*') === '200 /ai/firesend/gui.md text/plain');
+  ok('ai.: the long lists have pages of their own', await ask(`${AI}/commands`, '*/*') === '200 /ai/firesend/commands.md text/plain' && await ask(`${AI}/tools`, '*/*') === '200 /ai/firesend/tools.md text/plain');
   const guide = (f) => read('src', 'ai', `${f}.md`), said = guide('firesend') + guide('firesend/cli'), known = ['login', '--version', 'command', ...data('commands.json').flatMap((g) => g.items.map((c) => c.use.split(' ')[1]))];
   ok('the short guides name only commands that exist', [...said.matchAll(/`firesend ([\w-]+)/g)].every((m) => known.includes(m[1])));
   ok('and stay short', [['firesend', 3000], ['firesend/cli', 4500], ['firesend/mcp', 4500], ['firesend/gui', 3500]].every(([f, most]) => guide(f).length < most));

@@ -4,6 +4,7 @@
 const AI = 'https://ai.pokedb.site';
 const TWIN = { '/': '', '/features': '/gui', '/help': '/gui', '/cli': '/cli', '/mcp': '/mcp', '/download': '/download' };
 const ALSO = { app: 'gui', reference: 'commands', features: 'gui', help: 'gui', install: 'download', downloads: 'download', assistants: 'mcp', index: '' };
+const GUIDES = ['', '/gui', '/cli', '/mcp', '/download', '/commands', '/tools'];
 const MOVED = { '/how': '/features', '/ai': '/mcp' };
 // Programs that read a page for a person who asked, and those that read for training. Search engines (OAI-SearchBot, PerplexityBot,
 // Claude-SearchBot, Googlebot) are left out on purpose: they should show people the page for people.
@@ -16,15 +17,16 @@ export default {
     const agent = accept.includes('text/markdown') || AGENT.test(request.headers.get('user-agent') ?? '');
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Only GET\n', { status: 405, headers: { allow: 'GET, HEAD' } });
 
-    // A browser gets the same text as plain text, so it shows it instead of saving a file.
+    // Plain text unless Markdown is asked for: a browser would save a Markdown file, and Gemini's reader refuses that type.
     const markdown = async (file, status = 200) => {
       const r = await env.ASSETS.fetch(new URL(`/ai${file}.md`, url));
       if (!r.ok) return markdown('/index', 404);
-      return new Response(request.method === 'HEAD' ? null : r.body, { status, headers: { ...SAFE, 'content-type': `${accept.includes('text/html') ? 'text/plain' : 'text/markdown'}; charset=utf-8`, 'cache-control': 'public, max-age=300', vary: 'Accept, User-Agent' } });
+      return new Response(request.method === 'HEAD' ? null : r.body, { status, headers: { ...SAFE, 'content-type': `${accept.includes('text/markdown') ? 'text/markdown' : 'text/plain'}; charset=utf-8`, 'cache-control': 'public, max-age=300', vary: 'Accept, User-Agent' } });
     };
 
     if (url.hostname.startsWith('ai.')) {
-      if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } });
+      if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${AI}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain' } });
+      if (path === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${GUIDES.map((g) => `<url><loc>${AI}/firesend${g}</loc></url>`).join('\n')}\n</urlset>\n`, { headers: { 'content-type': 'application/xml' } });
       if (path === '/' || path === '/llms.txt') return markdown('/index');
       const [, product, page = '', ...more] = path.replace(/\.(md|html|txt)$/, '').split('/');
       if (product !== 'firesend' || more.length) return markdown('/index', 404);

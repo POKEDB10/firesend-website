@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 11",
+      "version": "0.3.1",
+      "date": "2026-12-29T05:34",
+      "notes": [
+        "New: FTPS, FTP, WebDAV and S3 storage",
+        "A long list of finished transfers no longer slows down new ones",
+        "Retry leaves a newer file of somebody else alone"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test11-2026-12-29-setup.exe",
+          "size": 19388464,
+          "sha256": "44b090c52e552834d569902fa3d45aef71eea64c23444dfa35a4eae5b3c775b1",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test11-2026-12-29-portable.zip",
+          "size": 24233645,
+          "sha256": "ff5e285f42b913f3d984ee8eb52e7c35f94f812903856bf01c164f9fe9368b27",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test11-2026-12-29-cli.zip",
+          "size": 8447083,
+          "sha256": "0305ff64b7e2af64a04fd2d7f9ac38821f4900074f4c2fba9964221c6a481b5a",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test11-2026-12-29-cli-linux-x64.tar.gz",
+          "size": 9325733,
+          "sha256": "eb5d55be2fed5a5663dd2ef0750a839a46b44d34648219b03cdfc32bcaa6d73c",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 10",
       "version": "0.3.1",
       "date": "2026-12-28T11:11",

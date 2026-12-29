@@ -11,6 +11,7 @@
  ["--user <name>", "Its user, `root` if you leave it out."],
  ["-i, --key <file>", "A private key file."],
  ["--password <text>", "A password. Other programs on the PC can see it while the command runs, and your terminal remembers it. Better: `firesend add`."],
+ ["--protocol <kind>", "Not SFTP: `ftp`, `ftps`, `ftps-implicit`, `webdav`, `webdav-http`, `s3`, `s3-http`. With `add` or `--host`."],
  ["--hostkey <SHA256:...>", "Go on only if the server shows exactly this key. It compares and stores nothing."],
  ["--accept-new", "Store the key of a server you never used before without being asked. Works only when a person runs the command in a terminal, and never replaces a known key."],
  ["--db <file>", "Another database than the one of the app."],

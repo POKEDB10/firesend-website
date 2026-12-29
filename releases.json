@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 13",
+      "version": "0.3.1",
+      "date": "2026-12-29T10:16",
+      "notes": [
+        "A long run no longer fills the database",
+        "Network folders: Up and the path at the top work",
+        "Linux: 60 MB of memory instead of 600"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test13-2026-12-29-setup.exe",
+          "size": 19385280,
+          "sha256": "e8ecd9cfa2864d811c64caaf15235d43e6957f704557b3f1270fe89aad7d2253",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test13-2026-12-29-portable.zip",
+          "size": 24231216,
+          "sha256": "c8b92bb6b3a4c9b559ba66adcf020537a927ee01e74556fadb0932673a5bd066",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test13-2026-12-29-cli.zip",
+          "size": 8445331,
+          "sha256": "30c44ebade91bd49883fcbb91a910f7d1cafdf3fb6a6d823b00f51d0681d60c5",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test13-2026-12-29-cli-linux-x64.tar.gz",
+          "size": 9326789,
+          "sha256": "e368e97feb2dd85fcb8385ee6cd25a833cfec72f9b1f1d0f03a08701fe5127ce",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 12",
       "version": "0.3.1",
       "date": "2026-12-29T08:26",

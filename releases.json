@@ -11,6 +11,54 @@
   ],
   "releases": [
     {
+      "title": "Test release 12",
+      "version": "0.3.1",
+      "date": "2026-12-29T08:26",
+      "notes": [
+        "Linux: 60 MB of memory instead of 600",
+        "Network folders: Up and the path at the top work",
+        "firesend add shop ftps://mia@ftp.example.com"
+      ],
+      "files": [
+        {
+          "name": "FireSend-test12-2026-12-29-setup.exe",
+          "size": 19384792,
+          "sha256": "cb743e4279d6b3369ab7ef923d4826c854c012bfa952c3aa18a8f705c9a0e6a4",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-setup.exe"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test12-2026-12-29-portable.zip",
+          "size": 24231747,
+          "sha256": "3ff80ba84018614c0d9eb6779b2c6972e66d783b5fd3456572e5d00a65098235",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-portable.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test12-2026-12-29-cli.zip",
+          "size": 8445530,
+          "sha256": "53ec0717693bd260451be01ed2fe17801d8ae9b0ebff29850c6379fc34a7fc4a",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-cli.zip"
+          },
+          "gone": []
+        },
+        {
+          "name": "FireSend-test12-2026-12-29-cli-linux-x64.tar.gz",
+          "size": 9326122,
+          "sha256": "9654a62b222820603d2616fe4ad0452263c372412fdaadf5e85679e55a7443d7",
+          "links": {
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-cli-linux-x64.tar.gz"
+          },
+          "gone": []
+        }
+      ]
+    },
+    {
       "title": "Test release 11",
       "version": "0.3.1",
       "date": "2026-12-29T05:34",

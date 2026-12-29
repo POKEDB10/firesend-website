@@ -42,7 +42,7 @@ Another web server works too: copy `public` into its web folder.
 `src/install.ps1` and `src/install.sh` are what people run with one line. The build writes the address and checksum of the newest command line files into them, so a new release needs no change there.
 
 ## Two versions of each page
-`firesend.pokedb.site/cli` is for people, `ai.pokedb.site/firesend/cli` is a short version as Markdown for AI assistants. `worker.js` looks who asks and sends assistants to theirs.
+`firesend.pokedb.site/cli` is for people, `ai.pokedb.site/firesend/cli` is a short version as Markdown for AI assistants. `worker.js` looks who asks and gives assistants theirs at both addresses.
 The command guide is written once, in `src/commands.json`, `options.json`, `errors.json` and `tools.json`; both versions are made from it. For assistants they are the pages `/commands` and `/tools`; the short pages in `src/ai/` are written by hand, one job per page. `node site.mjs test` refuses them when they get long or name a command that does not exist.
 
 ## Change something

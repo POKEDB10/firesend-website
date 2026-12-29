@@ -339,8 +339,8 @@ async function test() {
   const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';
   ok('a person gets the page', await ask(`${F}/cli`) === '200 /cli text/html');
   ok('and may keep it for five minutes', (await worker.fetch(new Request(`${F}/cli`), { ASSETS })).headers.get('cache-control').includes('max-age=300'));
-  ok('an assistant is sent to its version, by name', (await ask(`${F}/cli`, '*/*', claude)).startsWith(`302 ${AI}/cli`));
-  ok('and by asking for Markdown', (await ask(`${F}/`, 'text/markdown, */*')).startsWith(`302 ${AI} `));
+  ok('an assistant gets its version right there, by name', await ask(`${F}/cli`, '*/*', claude) === '200 /ai/firesend/cli.md text/plain');
+  ok('and by asking for Markdown', await ask(`${F}/`, 'text/markdown, */*') === '200 /ai/firesend.md text/markdown');
   ok('a search engine sees the page for people', await ask(`${F}/mcp`, '*/*', 'Mozilla/5.0 (compatible; OAI-SearchBot/1.0)') === '200 /mcp text/html');
   ok('ai.: Markdown for who asks for it', await ask(`${AI}/mcp`, 'text/markdown, */*') === '200 /ai/firesend/mcp.md text/markdown');
   ok('ai.: plain text for every other program', await ask(`${AI}/mcp`, '*/*') === '200 /ai/firesend/mcp.md text/plain');
@@ -352,7 +352,6 @@ async function test() {
   ok('the short guides name only commands that exist', [...said.matchAll(/`firesend ([\w-]+)/g)].every((m) => known.includes(m[1])));
   ok('and stay short', [['firesend', 3000], ['firesend/cli', 4500], ['firesend/mcp', 4500], ['firesend/gui', 3500]].every(([f, most]) => guide(f).length < most));
   ok('ai.: a wrong address answers 404 with the list', (await ask(`${AI}/nothing`, '*/*')).startsWith('404 /ai/index.md') && (await ask(`${AI}/../x`, '*/*')).startsWith('404'));
-  ok('the test address needs no second address', (await ask('https://firesend.example.workers.dev/cli', '*/*', claude)).startsWith('200 /ai/firesend/cli.md'));
   ok('the install commands get plain text, whoever asks', await ask(`${F}/install.sh`, '*/*', 'curl/8') === '200 /install.sh text/plain' && await ask(`${F}/install.ps1`, '*/*', claude) === '200 /install.ps1 text/plain');
   ok('each file is known by its name', ['a-setup.exe', 'a-portable.zip', 'a-cli.zip', 'a-cli-linux-x64.tar.gz', 'a.txt'].map(kindOf).join() === 'setup,portable,cli,cliLinux,other');
   ok('old addresses still work', (await ask(`${F}/how`)).startsWith(`301 ${F}/features`));

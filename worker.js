@@ -1,5 +1,5 @@
 // Who gets what. People get the pages; AI assistants get the same facts as Markdown, on ai.pokedb.site.
-//   firesend.pokedb.site/cli          the page, or for an assistant a detour to:
+//   firesend.pokedb.site/cli          the page, or for an assistant the text of:
 //   ai.pokedb.site/firesend/cli       Markdown
 const AI = 'https://ai.pokedb.site';
 const TWIN = { '/': '', '/features': '/gui', '/help': '/gui', '/cli': '/cli', '/mcp': '/mcp', '/download': '/download' };
@@ -42,11 +42,8 @@ export default {
 
     if (MOVED[path]) return Response.redirect(new URL(MOVED[path], url), 301);
     const twin = TWIN[path.replace(/\.html$/, '').replace(/^\/index$/, '/')];
-    if (twin !== undefined && agent) {
-      // Elsewhere (the address for tests) there is no second address, so the text comes right away.
-      if (url.hostname !== 'firesend.pokedb.site') return markdown(`/firesend${twin}`);
-      return new Response(null, { status: 302, headers: { location: `${AI}/firesend${twin}`, vary: 'Accept, User-Agent', 'cache-control': 'no-store' } });
-    }
+    // Right here, not by a redirect: many assistants do not follow one to another address and would read nothing.
+    if (twin !== undefined && agent) return markdown(`/firesend${twin}`);
     const r = await env.ASSETS.fetch(request);
     if (twin === undefined || !r.ok) return r;
     const page = new Response(r.body, r);

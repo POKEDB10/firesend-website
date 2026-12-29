@@ -11,7 +11,7 @@ For Windows 10 and 11, 64-bit. This PC is on the left, the server on the right. 
 ## Connect
 
 1. The user needs the server's address, user name, port and password. The hosting company or game panel shows them, often under "SFTP".
-2. Type them in and press Connect. The port is usually 22.
+2. Type them in and press Connect. "Server type" stays on SFTP unless the user was told FTP, FTPS, WebDAV or S3. The port is usually 22.
 3. The first time FireSend asks whether to trust the server's key. Say yes if it is the user's own server.
 
 ## Where is it?
@@ -35,7 +35,7 @@ For Windows 10 and 11, 64-bit. This PC is on the left, the server on the right. 
 |---|---|
 | sign-in fails | wrong user, password or port. Game panels have their own SFTP password. After a wrong password wait 30 seconds |
 | the key has **changed** | stop. Ask the server's admin before going on |
-| I have FTP | FireSend can't do FTP yet, only SFTP |
+| I have FTP, FTPS, WebDAV or S3 | choose it under "Server type" in the connection form. SFTP is better when the server offers it |
 | the terminal does nothing on my game server | normal, such servers have no terminal. Files still work |
 | it is slower than my internet | the server's own line and limits count too |
 

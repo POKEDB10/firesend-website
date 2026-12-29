@@ -20,6 +20,7 @@ Ask the user first. No administrator needed. The same line updates it. In the te
 ## Add a server
 
 1. You: `firesend add NAME USER@ADDRESS --json`, for example `firesend add web mia@example.com --json`. With a port: `firesend add web mia@example.com:2022 --json`
+   Not SFTP: `firesend add shop mia@ftp.example.com --protocol ftps --json`. Kinds: `ftp`, `ftps`, `ftps-implicit`, `webdav`, `webdav-http`, `s3`, `s3-http`. With S3 the user name is the access key.
 2. The user, in their own terminal: `firesend login web`. They check the server's key and type the password. You can't do this step.
 3. You: `firesend ls web: --json` to see that it works.
 

@@ -237,7 +237,7 @@ function build(data) {
   const put = (s) => s.replace(/\{\{(pic|shot) (\w+) \| ([^}]+)\}\}/g, (all, how, name, alt) => (how === 'pic' ? picture(name, alt, 'decoding="async" fetchpriority="low"') : `<a class="shot" href="img/${name}-3840.webp" title="Open in full size">${picture(name, alt, 'loading="lazy"')}</a>`))
     .replace(/\{\{(\w+)\}\}/g, (all, k) => { if (!fill[k]) throw new Error(`unknown word ${all}`); return fill[k](); });
   // What a search engine should know, in its own words (schema.org)
-  const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'FireSend', url: `${SITE}/`, description: 'Free, fast SFTP client: an app for Windows, a command line for Windows and Linux, and an MCP server for AI assistants.',
+  const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'FireSend', url: `${SITE}/`, description: 'Free, fast client for SFTP, FTP, FTPS, WebDAV and S3: an app for Windows, a command line for Windows and Linux, and an MCP server for AI assistants.',
     applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11, Linux (command line)', softwareVersion: latest.version, dateModified: latest.date.slice(0, 10), downloadUrl: `${SITE}/download`, softwareHelp: `${SITE}/help`,
     license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: `${SITE}/img/icon.png` };
   const css = read('src', 'style.css').replace(/\/\*.*?\*\//gs, '').replace(/\s*\n\s*/g, ''), js = read('src', 'site.js');

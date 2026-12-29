@@ -1,6 +1,6 @@
 # FireSend
 
-FireSend copies, edits and syncs files on servers over SFTP. Free. It is an app for Windows and a command, `firesend`, for Windows and Linux.
+FireSend copies, edits and syncs files on servers over SFTP, FTPS, FTP, WebDAV and S3. Free. It is an app for Windows and a command, `firesend`, for Windows and Linux.
 
 ## Step 1: pick your way
 
@@ -21,6 +21,7 @@ Copy and sync go from left to right: first where the files are, then where they 
 | See the saved servers | `firesend servers --json` |
 | Save a new server: name `web`, user `mia`, address `example.com` | `firesend add web mia@example.com --json` |
 | Save a new server: name `game`, user `leo`, address `play.example.com`, port 2022 | `firesend add game leo@play.example.com:2022 --json` |
+| Save a server that is not SFTP. Kinds: `ftps`, `ftp`, `webdav`, `s3` | `firesend add shop mia@ftp.example.com --protocol ftps --json` |
 | Forget a saved server | `firesend remove web --json` |
 | List a folder | `firesend ls web:/var/www --json` |
 | Download a file or folder | `firesend get web:/var/www/site.zip ./here/ --json` |
@@ -47,7 +48,7 @@ More about each command, and what to do about an error: {{ai}}/cli
 
 ## Does not work
 
-FTP, FTPS, WebDAV, S3. macOS, ARM, Alpine Linux. The app on Linux (the command works there).
+The `firesend_...` tools on servers that are not SFTP (the commands work). macOS, ARM, Alpine Linux. The app on Linux (the command works there).
 
 Download links and checksums: {{ai}}/download
 Page for people: {{site}}

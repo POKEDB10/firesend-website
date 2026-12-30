@@ -118,9 +118,9 @@ async function look(data) {
       if (h.id === 'rootz') {
         await copyToRootz(data.releases, found);
         await compareOnRootz(data.releases, found);
-        writeFileSync(join(here, 'rootz.json'), JSON.stringify(Object.fromEntries(found.filter((x) => DIRECT[x.id] && data.releases.some((r) => r.files.some((f) => f.name === x.name && f.size === x.size))).map((x) => [x.name, DIRECT[x.id]])), null, 1) + '\n');
       }
       match(data.releases, h.id, found).forEach((n) => console.log(`  ${n}`));
+      if (h.id === 'rootz') writeFileSync(join(here, 'rootz.json'), JSON.stringify(directOf(data.releases, found), null, 1) + '\n');
     } catch (e) { console.log(`${h.name}: ${e.message}. Links stay as they are.`); }
   }
   // A link that is certainly dead (404 or 410) is hidden until it works again.
@@ -163,6 +163,8 @@ async function add(data, title, paths) {
 
 // Rootz' own address is a page with another button. So its link is ours: worker.js answers /get/<name> with the file itself.
 const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: h.id === 'rootz' ? `${SITE}/get/${encodeURIComponent(f.name)}` : f.links[h.id] }));
+// The addresses of exactly those files on Rootz that have the right checksum: there can be two with the same name and size.
+export const directOf = (releases, found, direct = DIRECT) => Object.fromEntries(releases.flatMap((r) => r.files).map((f) => [f.name, direct[found.find((x) => x.url === f.links.rootz && x.name === f.name && x.size === f.size && x.sha256 === f.sha256)?.id]]).filter(([, url]) => url));
 // What /get/ may hand out, and nothing else.
 export const files = (releases, direct) => Object.fromEntries(releases.flatMap((r) => r.files).filter((f) => f.links.github).map((f) => [f.name, { rootz: f.links.rootz && !f.gone?.includes('rootz') ? direct[f.name] : undefined, github: f.links.github }]));
 const KIND = {
@@ -341,6 +343,8 @@ async function test() {
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
   ok('the button for Rootz gives the file itself', linksOf({ ...f, name: 'a b.exe', gone: [] }, hosts)[0].url === `${SITE}/get/a%20b.exe`);
   { const r = one(), d = { 'FireSend-a-setup.exe': 'https://s' }, at1 = () => files(r, d)['FireSend-a-setup.exe'].rootz; match(r, 'rootz', at()); const with_ = at1(); match(r, 'rootz', []); ok('the address of the file goes with its link', with_ === 'https://s' && at1() === undefined); }
+  { const r = one(), l = [{ ...at()[0], id: 'bad', url: 'https://1', sha256: 'bb' }, { ...at()[0], id: 'good', url: 'https://2', sha256: 'aa' }], d = { bad: 'https://x', good: 'https://y' };
+    match(r, 'rootz', l); ok('of two files with the same name only the right one is handed out', JSON.stringify(directOf(r, l, d)) === '{"FireSend-a-setup.exe":"https://y"}' && JSON.stringify(directOf(r, [l[0]], d)) === '{}'); }
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');

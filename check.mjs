@@ -20,7 +20,7 @@ const shot = async (file) => writeFileSync(`shots/${name}-${file}.png`, Buffer.f
 console.log(name, capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
 try {
   if (capabilities.platformName !== 'iOS') await wd('POST', `${s}/window/rect`, { width: 1366, height: 860 });
-  for (const page of ['', 'features', 'cli', 'mcp', 'help', 'download']) {
+  for (const page of ['', 'features', 'cli', 'mcp', 'help', 'download', 'privacy']) {
     await wd('POST', `${s}/url`, { url: `${SITE}/${page}` });
     await wait(1500);
     const file = page || 'start', long = await run('return document.documentElement.scrollHeight - innerHeight'), steps = 8, wide = new Set();

@@ -131,7 +131,7 @@ async function look(data) {
 
 /* ---------- search engines ---------- */
 
-const PAGES = () => Object.keys(TWIN).map((f) => `${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}`);
+const PAGES = () => [...Object.keys(TWIN), 'privacy.html'].map((f) => `${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}`);
 // Bing (which also feeds ChatGPT, Copilot and DuckDuckGo), Yandex, Seznam and Naver. Google does not take part.
 async function tell() {
   const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(20_000),
@@ -280,7 +280,7 @@ ${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at $
 <main id="main">
 ${text.slice(cut + 1).trim()}
 </main>
-<footer><div class="in">${nav(file)}<a href="${AI}">Text version for AI</a><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
+<footer><div class="in">${nav(file)}<a href="privacy.html">Privacy</a><a href="${AI}">Text version for AI</a><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
 <script>${js}</script>
 </body>
 </html>
@@ -351,11 +351,12 @@ async function test() {
   // the router, with a stand-in for Cloudflare's files
   const worker = (await import('./worker.js')).default, ASSETS = { fetch: async (q) => { const p = new URL(q.url ?? q).pathname; return /nothing/.test(p) ? new Response('', { status: 404 }) : new Response(p, { headers: { 'content-type': 'text/html' } }); } };
   const ask = async (address, accept = 'text/html', agent = 'Mozilla/5.0') => { const a = await worker.fetch(new Request(address, { headers: { accept, 'user-agent': agent } }), { ASSETS }); return `${a.status} ${a.headers.get('location') ?? await a.text()} ${a.headers.get('content-type')?.split(';')[0]}`; };
-  { const real = globalThis.fetch, asked = [], FILES = { fetch: async () => Response.json({ 'A-setup.exe': { rootz: 'i', github: 'https://g/a' }, 'B.zip': { github: 'https://g/b' } }) };
+  { const STORE = 'https://rootz-files.cec21c74c1e01d6dc962756955524b2c.r2.cloudflarestorage.com', real = globalThis.fetch, asked = [], FILES = { fetch: async () => Response.json({ 'A-setup.exe': { rootz: 'i', github: 'https://g/a' }, 'B.zip': { github: 'https://g/b' } }) };
     const get = async (name, answer, method = 'GET') => { globalThis.fetch = async (u) => { asked.push(String(u)); return answer(); }; try { const a = await worker.fetch(new Request(`${SITE}/get/${name}`, { method }), { ASSETS: FILES }); return `${a.status} ${a.headers.get('location')} ${a.headers.get('cache-control')}`; } finally { globalThis.fetch = real; } };
-    const good = () => Response.json({ success: true, data: { url: 'https://store/a' } });
-    ok('/get/ leads straight to the file on Rootz', await get('A-setup.exe', good) === '302 https://store/a no-store' && asked.join() === 'https://rootz.so/api/files/download/i');
+    const good = () => Response.json({ success: true, data: { url: `${STORE}/a?x=1` } });
+    ok('/get/ leads straight to the file on Rootz', await get('A-setup.exe', good) === `302 ${STORE}/a?x=1 no-store` && asked.join() === 'https://rootz.so/api/files/download/i');
     ok('and to GitHub when Rootz refuses, breaks or says nonsense', await get('A-setup.exe', () => new Response('{"success":false}', { status: 429 })) === '302 https://g/a no-store' && await get('A-setup.exe', () => { throw new Error('down'); }) === '302 https://g/a no-store' && await get('A-setup.exe', () => new Response('<html>')) === '302 https://g/a no-store' && await get('A-setup.exe', () => Response.json({ data: { url: 'javascript:x' } })) === '302 https://g/a no-store');
+    ok('nobody is sent to another address, whatever Rootz answers', (await Promise.all([`http${STORE.slice(5)}/a`, `${STORE}.evil.com/a`, 'https://evil.com/a', `https://evil.com@evil.com/${STORE}`].map((u) => get('A-setup.exe', () => Response.json({ success: true, data: { url: u } }))))).every((a) => a === '302 https://g/a no-store') && await get('A-setup.exe', () => Response.json({ success: false, data: { url: `${STORE}/a` } })) === '302 https://g/a no-store');
     asked.length = 0; ok('a file that is not on Rootz, or only a question about one, does not ask there', await get('B.zip', good) === '302 https://g/b no-store' && await get('A-setup.exe', good, 'HEAD') === '302 https://g/a no-store' && !asked.length);
     ok('nothing else can be fetched through it', (await Promise.all(['other.exe', 'constructor', '%E0%A4%A'].map((n) => get(n, good)))).every((a) => a.startsWith('404 null')) && !asked.length); }
   const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';

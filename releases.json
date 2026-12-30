@@ -28,7 +28,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-setup.exe",
             "rootz": "https://rootz.so/d/26dGzI"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "a141a30c-e1c3-42a0-9518-b47c35f5d122"
         },
         {
           "name": "FireSend-test15-2026-12-30-portable.zip",
@@ -38,7 +39,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-portable.zip",
             "rootz": "https://rootz.so/d/tx2I4"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "a9728c23-b64f-4c5e-896d-475f830386bc"
         },
         {
           "name": "FireSend-test15-2026-12-30-cli.zip",
@@ -48,7 +50,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli.zip",
             "rootz": "https://rootz.so/d/2Af7qq"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "1a7ea616-a7f7-4230-b97f-3dfedbdf058e"
         },
         {
           "name": "FireSend-test15-2026-12-30-cli-linux-x64.tar.gz",
@@ -58,7 +61,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/xyt9c"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "cec06bfc-3914-4707-afe1-2f99758e6514"
         }
       ]
     },
@@ -80,7 +84,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-setup.exe",
             "rootz": "https://rootz.so/d/n0UUq"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "e71a84d1-a48a-45fe-b124-2c0eb2bb11d6"
         },
         {
           "name": "FireSend-test14-2026-12-29-portable.zip",
@@ -90,7 +95,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-portable.zip",
             "rootz": "https://rootz.so/d/1vesOe"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "5e0daf6f-af9d-4b92-885a-39515dbe7b41"
         },
         {
           "name": "FireSend-test14-2026-12-29-cli.zip",
@@ -100,7 +106,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-cli.zip",
             "rootz": "https://rootz.so/d/1zgjC4"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "5e8edfe9-6744-44c3-9f97-6a0e0264021a"
         },
         {
           "name": "FireSend-test14-2026-12-29-cli-linux-x64.tar.gz",
@@ -110,7 +117,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-14/FireSend-test14-2026-12-29-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/v4CDw"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "f8ea2f7a-26bc-47a8-b696-7c4e586e3c80"
         }
       ]
     },
@@ -132,7 +140,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-setup.exe",
             "rootz": "https://rootz.so/d/3jSaG"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "7daabc95-bf93-409f-aa18-5898a7653671"
         },
         {
           "name": "FireSend-test13-2026-12-29-portable.zip",
@@ -142,7 +151,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-portable.zip",
             "rootz": "https://rootz.so/d/1CNqPw"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "f4d5cb89-9336-43dd-9da8-616c768c9fcf"
         },
         {
           "name": "FireSend-test13-2026-12-29-cli.zip",
@@ -152,7 +162,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-cli.zip",
             "rootz": "https://rootz.so/d/7lJRo"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "2549648d-fa22-4f6e-821b-16ed13eb461e"
         },
         {
           "name": "FireSend-test13-2026-12-29-cli-linux-x64.tar.gz",
@@ -162,7 +173,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-13/FireSend-test13-2026-12-29-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/1GPhHU"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "75cc40db-17c7-4530-b967-526302b64f61"
         }
       ]
     },
@@ -184,7 +196,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-setup.exe",
             "rootz": "https://rootz.so/d/1Ftpbc"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "4dc591d7-5cb6-4189-a03e-f4035d40c8eb"
         },
         {
           "name": "FireSend-test12-2026-12-29-portable.zip",
@@ -194,7 +207,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-portable.zip",
             "rootz": "https://rootz.so/d/BHIZM"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "5e758d69-c49a-471a-8516-5ee91d5f8a3d"
         },
         {
           "name": "FireSend-test12-2026-12-29-cli.zip",
@@ -204,7 +218,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-cli.zip",
             "rootz": "https://rootz.so/d/1JvgP2"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "aff3c80b-7f3b-435d-a03f-836d1bf1ce95"
         },
         {
           "name": "FireSend-test12-2026-12-29-cli-linux-x64.tar.gz",
@@ -214,7 +229,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-12/FireSend-test12-2026-12-29-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/FJ9Qu"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "48fa68fc-8f6d-436c-a0e9-e1b2595a7a43"
         }
       ]
     },
@@ -236,7 +252,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-setup.exe",
             "rootz": "https://rootz.so/d/22G3pw"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "927917cb-ab20-4ff4-803b-605bc17db93c"
         },
         {
           "name": "FireSend-test11-2026-12-29-portable.zip",
@@ -246,7 +263,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-portable.zip",
             "rootz": "https://rootz.so/d/xdWng"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "da2f020c-0671-4cfc-b576-7e940c59e669"
         },
         {
           "name": "FireSend-test11-2026-12-29-cli.zip",
@@ -256,7 +274,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-cli.zip",
             "rootz": "https://rootz.so/d/26HuhU"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "5ee02f76-16e4-4175-8609-de40e6c8bd8a"
         },
         {
           "name": "FireSend-test11-2026-12-29-cli-linux-x64.tar.gz",
@@ -266,7 +285,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-11/FireSend-test11-2026-12-29-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/11fNfE"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "547e59a8-d97c-4ec2-88f8-56f6d3b0b141"
         }
       ]
     },
@@ -288,7 +308,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-setup.exe",
             "rootz": "https://rootz.so/d/2E5gWW"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "c191bf0c-7508-4fe1-a7bf-5c5ffc59d14c"
         },
         {
           "name": "FireSend-test10-2026-12-28-portable.zip",
@@ -298,7 +319,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-portable.zip",
             "rootz": "https://rootz.so/d/19T9UG"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "e8cd6245-f36e-4bd8-ba46-fcf9d4a5843e"
         },
         {
           "name": "FireSend-test10-2026-12-28-cli.zip",
@@ -308,7 +330,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-cli.zip",
             "rootz": "https://rootz.so/d/2I7XO4"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "298b1e5f-3286-4d60-9b53-773c33ec4d9a"
         },
         {
           "name": "FireSend-test10-2026-12-28-cli-linux-x64.tar.gz",
@@ -318,7 +341,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-10/FireSend-test10-2026-12-28-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/1DV0Lo"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "d40e19a5-027a-4267-8731-8c005268c742"
         }
       ]
     },
@@ -340,7 +364,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-setup.exe",
             "rootz": "https://rootz.so/d/23NDlo"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "4362d681-b0f8-488a-8b02-1905243bd6c9"
         },
         {
           "name": "FireSend-test9-2026-12-28-portable.zip",
@@ -350,7 +375,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-portable.zip",
             "rootz": "https://rootz.so/d/qgz0S"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "caa18616-bb0c-439e-9487-f7516474737f"
         },
         {
           "name": "FireSend-test9-2026-12-28-cli.zip",
@@ -360,7 +386,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-cli.zip",
             "rootz": "https://rootz.so/d/27P4ZE"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "4f1cbde3-837c-47f5-8b7c-b6bb2248f627"
         },
         {
           "name": "FireSend-test9-2026-12-28-cli-linux-x64.tar.gz",
@@ -370,7 +397,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-9/FireSend-test9-2026-12-28-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/uips0"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "84411d4b-32d0-4d2f-ac33-c823e538a75c"
         }
       ]
     },
@@ -392,7 +420,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-8/FireSend-test8-2026-12-27-setup.exe",
             "rootz": "https://rootz.so/d/P0ZrE"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "28ab31c3-0016-46ee-bc90-23b18a6d3e83"
         },
         {
           "name": "FireSend-test8-2026-12-27-portable.zip",
@@ -402,7 +431,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-8/FireSend-test8-2026-12-27-portable.zip",
             "rootz": "https://rootz.so/d/1fifU8"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "12c959a9-535e-4cf1-bcd3-7c0b09f48989"
         },
         {
           "name": "FireSend-test8-2026-12-27-cli.zip",
@@ -412,7 +442,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-8/FireSend-test8-2026-12-27-cli.zip",
             "rootz": "https://rootz.so/d/T2Qim"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "7b989824-56d4-41d7-b350-1afa28affb93"
         },
         {
           "name": "FireSend-test8-2026-12-27-cli-linux-x64.tar.gz",
@@ -422,7 +453,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-8/FireSend-test8-2026-12-27-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/1jkWHY"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "9b55ff8a-ee49-4af6-9087-2ee9b70a7399"
         }
       ]
     },
@@ -444,7 +476,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-setup.exe",
             "rootz": "https://rootz.so/d/rTTk0"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "6457a59c-ebd7-4a3e-9768-06f2f4b4382c"
         },
         {
           "name": "FireSend-test7-2026-12-27-portable.zip",
@@ -454,7 +487,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-portable.zip",
             "rootz": "https://rootz.so/d/28BZIm"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "bc37531b-1ed0-495e-a6d6-04e618a2b492"
         },
         {
           "name": "FireSend-test7-2026-12-27-cli.zip",
@@ -464,7 +498,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli.zip",
             "rootz": "https://rootz.so/d/vVKXQ"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "bdcd24cd-7348-42ce-9a4a-830fa79ce012"
         },
         {
           "name": "FireSend-test7-2026-12-27-cli-linux-x64.tar.gz",
@@ -474,7 +509,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-7/FireSend-test7-2026-12-27-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/19jmTo"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "ff9957ea-f71b-4c7a-b50e-d6800b73f57f"
         }
       ]
     },
@@ -498,7 +534,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-setup.exe",
             "rootz": "https://rootz.so/d/1o2J3A"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "b133a98b-4762-42eb-9b5c-65bc7b47d0dd"
         },
         {
           "name": "FireSend-test6b-2026-12-27-portable.zip",
@@ -508,7 +545,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6b-2026-12-27-portable.zip",
             "rootz": "https://rootz.so/d/1s49qa"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "2c8dc856-862a-4ae1-b77b-6b3a2704b9f1"
         },
         {
           "name": "FireSend-test6c-2026-12-27-cli.zip",
@@ -518,7 +556,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli.zip",
             "rootz": "https://rootz.so/d/1w60i8"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "a4929bab-cb08-4040-ae79-e569ad4d0b7f"
         },
         {
           "name": "FireSend-test6c-2026-12-27-cli-linux-x64.tar.gz",
@@ -528,7 +567,8 @@
             "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-6/FireSend-test6c-2026-12-27-cli-linux-x64.tar.gz",
             "rootz": "https://rootz.so/d/jPm0u"
           },
-          "gone": []
+          "gone": [],
+          "rootzId": "798771e1-fdd3-4aa7-abe1-ec8d2652b5ca"
         }
       ]
     },

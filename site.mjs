@@ -294,6 +294,8 @@ ${text.slice(cut + 1).trim()}
     writeFileSync(join(here, 'public', f), text);
   }
   for (const [name, kind] of [['latest', 'setup'], ['latest-portable', 'portable']]) if (news(latest, kind)) writeFileSync(join(here, 'public', `${name}.json`), JSON.stringify(news(latest, kind)));
+  // Only for trying out the notice: an app started with FIRESEND_UPDATE_ENDPOINT set to this address always sees something newer.
+  writeFileSync(join(here, 'public', 'latest-check.json'), JSON.stringify({ ...news(latest, 'setup'), version: '99.0.0', signature: '' }));
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES().map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(here, 'public', `${INDEXNOW}.txt`), INDEXNOW);

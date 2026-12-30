@@ -43,8 +43,9 @@ export default {
       let name = ''; try { name = decodeURIComponent(url.pathname.slice(5)); } catch { /* no such file */ }
       if (!Object.hasOwn(files, name)) return new Response('There is no such file. All downloads: https://firesend.pokedb.site/download\n', { status: 404, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8' } });
       const { rootz, github } = files[name];
-      const there = rootz && request.method === 'GET' && await fetch(`https://rootz.so/api/files/download/${rootz}`, { signal: AbortSignal.timeout(4000) }).then(async (r) => { const a = await r.json(), to = new URL(a.data.url); return r.ok && a.success === true && to.protocol === 'https:' && to.host === ROOTZ_FILES && to.href; }).catch(() => null);
-      return new Response(null, { status: 302, headers: { location: there || github, 'cache-control': 'no-store' } });
+      let why = 'not asked';
+      const there = rootz && request.method === 'GET' && await fetch(`https://rootz.so/api/files/download/${rootz}`, { signal: AbortSignal.timeout(4000) }).then(async (r) => { why = `answer ${r.status} ${r.headers.get('server')}`; const a = await r.json(), to = new URL(a.data.url); return r.ok && a.success === true && to.protocol === 'https:' && to.host === ROOTZ_FILES && to.href; }).catch((e) => { why += ` ${e.name}`; });
+      return new Response(null, { status: 302, headers: { location: there || github, 'cache-control': 'no-store', ...(!there && { 'x-not-rootz': why }) } });
     }
 
     // The install commands of the command line: text for every program that fetches them, and readable in a browser.

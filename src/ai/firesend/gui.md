@@ -43,3 +43,4 @@ For Windows 10 and 11, 64-bit. This PC is on the left, the server on the right. 
 
 - Update: FireSend asks by itself. Or run the new setup over the old one. Servers and settings stay.
 - Repair or remove: run the setup again, or use Windows Settings, Apps. When removing, the box that also deletes saved servers and settings is ticked. Files the user downloaded always stay.
+Source code (GPL): https://github.com/POKEDB10/FireSend-App

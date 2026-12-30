@@ -136,7 +136,7 @@ async function look(data) {
 
 /* ---------- search engines ---------- */
 
-const PAGES = () => [...Object.keys(TWIN), 'privacy.html'].map((f) => `${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}`);
+const PAGES = () => [...Object.keys(TWIN), 'privacy.html', 'code-signing.html'].map((f) => `${SITE}/${f === 'index.html' ? '' : f.replace('.html', '')}`);
 // Bing (which also feeds ChatGPT, Copilot and DuckDuckGo), Yandex, Seznam and Naver. Google does not take part.
 async function tell() {
   const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(20_000),
@@ -260,7 +260,7 @@ function build(data) {
   rmSync(join(here, 'public', 'img'), { recursive: true, force: true }); mkdirSync(join(here, 'public', 'img'), { recursive: true });
   // Cloudflare serves how.html as /how and answers anything else with a detour. A missing page can be in any folder, so its links start at the top.
   const cloud = process.env.WORKERS_CI || process.env.CF_PAGES;
-  const tidy = (html, file) => { if (!cloud) return html; const h = html.replaceAll('href="index.html"', 'href="./"').replace(/href="(\w+)\.html/g, 'href="$1'); return file === '404.html' ? h.replace(/(href|src)="(?=[\w.])(?!https:)(\.\/)?/g, '$1="/').replaceAll('url(img/', 'url(/img/') : h; };
+  const tidy = (html, file) => { if (!cloud) return html; const h = html.replaceAll('href="index.html"', 'href="./"').replace(/href="([\w-]+)\.html/g, 'href="$1'); return file === '404.html' ? h.replace(/(href|src)="(?=[\w.])(?!https:)(\.\/)?/g, '$1="/').replaceAll('url(img/', 'url(/img/') : h; };
   for (const file of readdirSync(join(here, 'src', 'pages'))) {
     // first line of a page: title | description
     const text = read('src', 'pages', file), cut = text.indexOf('\n'), [title, about] = text.slice(0, cut).split('|').map((s) => s.trim());
@@ -288,7 +288,7 @@ ${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at $
 <main id="main">
 ${text.slice(cut + 1).trim()}
 </main>
-<footer><div class="in">${nav(file)}<a href="privacy.html">Privacy</a><a href="${AI}">Text version for AI</a><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
+<footer><div class="in">${nav(file)}<a href="privacy.html">Privacy</a><a href="code-signing.html">Code signing policy</a><a href="https://github.com/POKEDB10/FireSend-App">Source code</a><a href="${AI}">Text version for AI</a><small>Free software under the GPL, version 3 or later. Version {{version}}.</small></div></footer>
 <script>${js}</script>
 </body>
 </html>

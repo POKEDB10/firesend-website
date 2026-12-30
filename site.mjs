@@ -214,6 +214,9 @@ const MENU = [['features.html', 'Features'], ['cli.html', 'Terminal', 'wide'], [
 // which page for assistants says the same as a page for people
 // A new version appears when its files can be fetched: until its links are found, everything goes on with the one before.
 const ready = (releases) => { const from = releases.findIndex((r) => r.files.length && r.files.every((f) => f.links.github && !f.gone?.includes('github'))); return releases.slice(Math.max(from, 0)); };
+// What the app asks for to hear of a new version. The signature of the setup ("signature" in releases.json, the content of its .sig file)
+// lets the app install it itself; without one, and for portable copies, the app opens the download page.
+export const news = (r, kind) => { const f = r.files.find((f) => kindOf(f.name) === kind); return f && { version: r.version, notes: r.notes.map((n) => `- ${n}`).join('\n'), url: f.links.github, signature: kind === 'setup' ? f.signature ?? '' : '' }; };
 const TWIN = { 'index.html': '', 'features.html': '/gui', 'help.html': '/gui', 'cli.html': '/cli', 'mcp.html': '/mcp', 'download.html': '/download' };
 function build(data) {
   const [latest, ...older] = ready(newestFirst(data.releases)), setup = latest.files.find((f) => kindOf(f.name) === 'setup') ?? latest.files[0];
@@ -290,6 +293,7 @@ ${text.slice(cut + 1).trim()}
     const text = put(read('src', f)).replaceAll('&#39;', "'"); if (!/^[\x20-\x7e\n]+$/.test(text) || /\{\{|&(#\d+|[a-z]+);/.test(text)) throw new Error(`unfinished: ${f}`);
     writeFileSync(join(here, 'public', f), text);
   }
+  for (const [name, kind] of [['latest', 'setup'], ['latest-portable', 'portable']]) if (news(latest, kind)) writeFileSync(join(here, 'public', `${name}.json`), JSON.stringify(news(latest, kind)));
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES().map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(here, 'public', `${INDEXNOW}.txt`), INDEXNOW);
@@ -330,6 +334,9 @@ async function test() {
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
   { const f = (link) => ({ files: [{ links: link ? { github: link } : {} }] }), a = f(''), b = f('https://x'); ok('a version without links waits', ready([a, b]).length === 1 && ready([b, a]).length === 2 && ready([a]).length === 1); }
+  { const r = { version: '0.3.15', notes: ['A', 'B'], files: [{ name: 'x-setup.exe', links: { github: 'https://s' }, signature: 'sig' }, { name: 'x-portable.zip', links: { github: 'https://p' } }] };
+    ok('the app hears of a new version', JSON.stringify([news(r, 'setup'), news(r, 'portable')]) === JSON.stringify([{ version: '0.3.15', notes: '- A\n- B', url: 'https://s', signature: 'sig' }, { version: '0.3.15', notes: '- A\n- B', url: 'https://p', signature: '' }])); }
+  { const v = newestFirst(data('../releases.json').releases).map((r) => r.version.split('.').map(Number)); ok('no version is newer than the newest one', v.every((x) => v[0][0] * 1e6 + v[0][1] * 1e3 + v[0][2] >= x[0] * 1e6 + x[1] * 1e3 + x[2])); }
   ok('newest first', newestFirst([{ date: '2026-01-01T10:00' }, { date: '2026-01-01T11:00' }])[0].date.endsWith('11:00'));
   ok('names cannot bring code into the page', !olderHtml([{ title: '<script>', date: '2026-01-01', notes: ['<b>'], files: [] }], hosts).includes('<script>'));
 

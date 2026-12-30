@@ -25,7 +25,8 @@
           "size": 19281962,
           "sha256": "c961ebaa775efd1163a6e78af0e63bf5f31b9fd762f1464fe64cab8d79691666",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-setup.exe"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-setup.exe",
+            "rootz": "https://rootz.so/d/26dGzI"
           },
           "gone": []
         },
@@ -34,7 +35,8 @@
           "size": 24139275,
           "sha256": "17b40350cf4d572525abdc77827f320fdc2fdaf6c55ca40d5e326c749e7f454a",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-portable.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-portable.zip",
+            "rootz": "https://rootz.so/d/tx2I4"
           },
           "gone": []
         },
@@ -43,7 +45,8 @@
           "size": 8440810,
           "sha256": "9d433692625d65469e48e21e9e2280fd067d15b8edc1c6bae64b1f932c579827",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli.zip"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli.zip",
+            "rootz": "https://rootz.so/d/2Af7qq"
           },
           "gone": []
         },
@@ -52,7 +55,8 @@
           "size": 9326799,
           "sha256": "ced940610cf68dafb700b81c91ed9a77746cb0089520a46a56372b3f152ef775",
           "links": {
-            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli-linux-x64.tar.gz"
+            "github": "https://github.com/POKEDB10/firesend-website/releases/download/test-15/FireSend-test15-2026-12-30-cli-linux-x64.tar.gz",
+            "rootz": "https://rootz.so/d/xyt9c"
           },
           "gone": []
         }

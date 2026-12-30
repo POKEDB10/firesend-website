@@ -9,9 +9,17 @@ const MOVED = { '/how': '/features', '/ai': '/mcp' };
 // Programs that read a page for a person who asked, and those that read for training. Search engines (OAI-SearchBot, PerplexityBot,
 // Claude-SearchBot, Googlebot) are left out on purpose: they should show people the page for people.
 const AGENT = /claude-user|claude-code|claudebot|chatgpt-user|gptbot|perplexity-user|mistralai-user|duckassistbot|cohere-ai|meta-externalfetcher/i;
-// Where Rootz keeps its files. People are sent there and nowhere else, whatever Rootz answers; should it move, GitHub takes over.
+// Where Rootz keeps its files. People are sent there and nowhere else; should it move, GitHub takes over.
 const ROOTZ_FILES = 'rootz-files.cec21c74c1e01d6dc962756955524b2c.r2.cloudflarestorage.com';
 const SAFE = { 'x-content-type-options': 'nosniff' };
+
+// An hour is left for the download itself.
+const fresh = (address) => {
+  try {
+    const to = new URL(address), made = to.searchParams.get('X-Amz-Date').replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z');
+    return to.protocol === 'https:' && to.host === ROOTZ_FILES && Date.parse(made) + (to.searchParams.get('X-Amz-Expires') - 3600) * 1000 > Date.now();
+  } catch { return false; }
+};
 
 export default {
   async fetch(request, env) {
@@ -36,16 +44,14 @@ export default {
       return /^[a-z]*$/.test(name) ? markdown(name ? `/firesend/${name}` : '/firesend') : markdown('/index', 404);
     }
 
-    // A download button: the file itself, from Rootz, or from GitHub when Rootz does not hand it out within four seconds.
-    // Rootz makes an address that is good for an hour. A HEAD would count as a download there, and that address answers GET only.
+    // A download button: the file itself, from Rootz, or from GitHub when there is no fresh address (site.mjs gets new ones every six
+    // hours, each good for a day). It works for fetching only, so whoever just asks about the file (HEAD) is sent to GitHub.
     if (path.startsWith('/get/')) {
       const files = await (await env.ASSETS.fetch(new URL('/files.json', url))).json();
       let name = ''; try { name = decodeURIComponent(url.pathname.slice(5)); } catch { /* no such file */ }
       if (!Object.hasOwn(files, name)) return new Response('There is no such file. All downloads: https://firesend.pokedb.site/download\n', { status: 404, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8' } });
       const { rootz, github } = files[name];
-      let why = 'not asked';
-      const there = rootz && request.method === 'GET' && await fetch(`https://rootz.so/api/files/download/${rootz}`, { signal: AbortSignal.timeout(4000) }).then(async (r) => { why = `answer ${r.status} ${r.headers.get('server')}`; const a = await r.json(), to = new URL(a.data.url); return r.ok && a.success === true && to.protocol === 'https:' && to.host === ROOTZ_FILES && to.href; }).catch((e) => { why += ` ${e.name}`; });
-      return new Response(null, { status: 302, headers: { location: there || github, 'cache-control': 'no-store', ...(!there && { 'x-not-rootz': why }) } });
+      return new Response(null, { status: 302, headers: { location: request.method === 'GET' && fresh(rootz) ? rootz : github, 'cache-control': 'no-store' } });
     }
 
     // The install commands of the command line: text for every program that fetches them, and readable in a browser.

@@ -34,15 +34,18 @@ async function rootz(path, body) {
   if (!r.ok || a.success === false) throw Object.assign(new Error(`rootz.so answered ${r.status} ${a.error ?? ''}`), { refused: r.status === 400 || r.status === 403 || r.status === 404 });
   return a;
 }
+// The address of the file itself, good for a day. (Rootz' share link is a page with a button.) DIRECT keeps it for worker.js: Rootz does not answer Cloudflare.
+const DIRECT = {};
+const askRootz = async (id) => { const a = await rootz(`files/download/${id}`); DIRECT[id] = a.data.url; return a; };
 // Rootz tells no checksum. So a file there is fetched once and compared; after that its link is known.
 async function sumOnRootz(id) {
-  const { data } = await rootz(`files/download/${id}`), hash = createHash('sha256'), r = await fetch(data.url, { signal: AbortSignal.timeout(300_000) });
+  const { data } = await askRootz(id), hash = createHash('sha256'), r = await fetch(data.url, { signal: AbortSignal.timeout(300_000) });
   if (!r.ok) throw new Error(`the storage of rootz.so answered ${r.status}`);
   for await (const part of r.body) hash.update(part);
   return hash.digest('hex');
 }
 // A file Rootz does not hand out (its virus scan can refuse one) gets no link there; the others go on.
-export async function compareOnRootz(releases, found, sum = sumOnRootz, ask = (id) => rootz(`files/download/${id}`)) {
+export async function compareOnRootz(releases, found, sum = sumOnRootz, ask = askRootz) {
   for (const f of releases.flatMap((r) => r.files)) for (const x of found.filter((x) => x.name === f.name && x.size === f.size)) {
     const known = f.links.rootz === x.url;
     try { x.sha256 = known ? (await ask(x.id), f.sha256) : await sum(x.id); }
@@ -99,7 +102,6 @@ export function match(releases, host, found) {
     const right = same.find((x) => x.size === f.size && (!x.sha256 || x.sha256 === f.sha256) && x.url.startsWith('https://'));
     if (right) f.links[host] = right.url;
     else delete f.links[host];
-    if (host === 'rootz') f.rootzId = right?.id; // what the worker asks Rootz for
     if (same.length && !right) notes.push(`${host}: ${f.name} is NOT the file you added, so it is left out`);
   }
   const known = new Set(releases.flatMap((r) => r.files.map((f) => f.name)));
@@ -116,6 +118,7 @@ async function look(data) {
       if (h.id === 'rootz') {
         await copyToRootz(data.releases, found);
         await compareOnRootz(data.releases, found);
+        writeFileSync(join(here, 'rootz.json'), JSON.stringify(Object.fromEntries(found.filter((x) => DIRECT[x.id] && data.releases.some((r) => r.files.some((f) => f.name === x.name && f.size === x.size))).map((x) => [x.name, DIRECT[x.id]])), null, 1) + '\n');
       }
       match(data.releases, h.id, found).forEach((n) => console.log(`  ${n}`));
     } catch (e) { console.log(`${h.name}: ${e.message}. Links stay as they are.`); }
@@ -161,7 +164,7 @@ async function add(data, title, paths) {
 // Rootz' own address is a page with another button. So its link is ours: worker.js answers /get/<name> with the file itself.
 const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: h.id === 'rootz' ? `${SITE}/get/${encodeURIComponent(f.name)}` : f.links[h.id] }));
 // What /get/ may hand out, and nothing else.
-export const files = (releases) => Object.fromEntries(releases.flatMap((r) => r.files).filter((f) => f.links.github).map((f) => [f.name, { rootz: f.links.rootz && !f.gone?.includes('rootz') ? f.rootzId : undefined, github: f.links.github }]));
+export const files = (releases, direct) => Object.fromEntries(releases.flatMap((r) => r.files).filter((f) => f.links.github).map((f) => [f.name, { rootz: f.links.rootz && !f.gone?.includes('rootz') ? direct[f.name] : undefined, github: f.links.github }]));
 const KIND = {
   setup: ['Setup'], cli: ['Command line, Windows'], cliLinux: ['Command line, Linux'],
   portable: ['Portable copy'], other: ['File'],
@@ -299,7 +302,7 @@ ${text.slice(cut + 1).trim()}
   for (const [name, kind] of [['latest', 'setup'], ['latest-portable', 'portable']]) if (news(latest, kind)) writeFileSync(join(here, 'public', `${name}.json`), JSON.stringify(news(latest, kind)));
   // Only for trying out the notice: an app started with FIRESEND_UPDATE_ENDPOINT set to this address always sees something newer.
   writeFileSync(join(here, 'public', 'latest-check.json'), JSON.stringify({ ...news(latest, 'setup'), version: '99.0.0', signature: '' }));
-  writeFileSync(join(here, 'public', 'files.json'), JSON.stringify(files(data.releases)));
+  writeFileSync(join(here, 'public', 'files.json'), JSON.stringify(files(data.releases, JSON.parse(read('rootz.json')))));
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES().map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(here, 'public', `${INDEXNOW}.txt`), INDEXNOW);
@@ -337,7 +340,7 @@ async function test() {
   ok('a link goes when Rootz refuses the file later, not when it is only out of reach', await kept(true) === 0 && await kept(false) === 1);
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
   ok('the button for Rootz gives the file itself', linksOf({ ...f, name: 'a b.exe', gone: [] }, hosts)[0].url === `${SITE}/get/a%20b.exe`);
-  { const r = one(); match(r, 'rootz', at({ id: 'i' })); ok('its id is kept for that, and goes with the link', files(r)['FireSend-a-setup.exe'].rootz === 'i' && (match(r, 'rootz', []), files(r)['FireSend-a-setup.exe'].rootz === undefined)); }
+  { const r = one(), d = { 'FireSend-a-setup.exe': 'https://s' }, at1 = () => files(r, d)['FireSend-a-setup.exe'].rootz; match(r, 'rootz', at()); const with_ = at1(); match(r, 'rootz', []); ok('the address of the file goes with its link', with_ === 'https://s' && at1() === undefined); }
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
@@ -351,14 +354,14 @@ async function test() {
   // the router, with a stand-in for Cloudflare's files
   const worker = (await import('./worker.js')).default, ASSETS = { fetch: async (q) => { const p = new URL(q.url ?? q).pathname; return /nothing/.test(p) ? new Response('', { status: 404 }) : new Response(p, { headers: { 'content-type': 'text/html' } }); } };
   const ask = async (address, accept = 'text/html', agent = 'Mozilla/5.0') => { const a = await worker.fetch(new Request(address, { headers: { accept, 'user-agent': agent } }), { ASSETS }); return `${a.status} ${a.headers.get('location') ?? await a.text()} ${a.headers.get('content-type')?.split(';')[0]}`; };
-  { const STORE = 'https://rootz-files.cec21c74c1e01d6dc962756955524b2c.r2.cloudflarestorage.com', real = globalThis.fetch, asked = [], FILES = { fetch: async () => Response.json({ 'A-setup.exe': { rootz: 'i', github: 'https://g/a' }, 'B.zip': { github: 'https://g/b' } }) };
-    const get = async (name, answer, method = 'GET') => { globalThis.fetch = async (u) => { asked.push(String(u)); return answer(); }; try { const a = await worker.fetch(new Request(`${SITE}/get/${name}`, { method }), { ASSETS: FILES }); return `${a.status} ${a.headers.get('location')} ${a.headers.get('cache-control')}`; } finally { globalThis.fetch = real; } };
-    const good = () => Response.json({ success: true, data: { url: `${STORE}/a?x=1` } });
-    ok('/get/ leads straight to the file on Rootz', await get('A-setup.exe', good) === `302 ${STORE}/a?x=1 no-store` && asked.join() === 'https://rootz.so/api/files/download/i');
-    ok('and to GitHub when Rootz refuses, breaks or says nonsense', await get('A-setup.exe', () => new Response('{"success":false}', { status: 429 })) === '302 https://g/a no-store' && await get('A-setup.exe', () => { throw new Error('down'); }) === '302 https://g/a no-store' && await get('A-setup.exe', () => new Response('<html>')) === '302 https://g/a no-store' && await get('A-setup.exe', () => Response.json({ data: { url: 'javascript:x' } })) === '302 https://g/a no-store');
-    ok('nobody is sent to another address, whatever Rootz answers', (await Promise.all([`http${STORE.slice(5)}/a`, `${STORE}.evil.com/a`, 'https://evil.com/a', `https://evil.com@evil.com/${STORE}`].map((u) => get('A-setup.exe', () => Response.json({ success: true, data: { url: u } }))))).every((a) => a === '302 https://g/a no-store') && await get('A-setup.exe', () => Response.json({ success: false, data: { url: `${STORE}/a` } })) === '302 https://g/a no-store');
-    asked.length = 0; ok('a file that is not on Rootz, or only a question about one, does not ask there', await get('B.zip', good) === '302 https://g/b no-store' && await get('A-setup.exe', good, 'HEAD') === '302 https://g/a no-store' && !asked.length);
-    ok('nothing else can be fetched through it', (await Promise.all(['other.exe', 'constructor', '%E0%A4%A'].map((n) => get(n, good)))).every((a) => a.startsWith('404 null')) && !asked.length); }
+  { const STORE = 'https://rootz-files.cec21c74c1e01d6dc962756955524b2c.r2.cloudflarestorage.com', at = (hoursAgo, host = STORE) => `${host}/a?X-Amz-Date=${new Date(Date.now() - hoursAgo * 3600e3).toISOString().replace(/[-:]|\.\d+/g, '')}&X-Amz-Expires=86400`;
+    const get = async (name, rootz, method = 'GET') => { const a = await worker.fetch(new Request(`${SITE}/get/${name}`, { method }), { ASSETS: { fetch: async () => Response.json({ 'a b.exe': { rootz, github: 'https://g/a' } }) } }); return `${a.status} ${a.headers.get('location')}`; };
+    const now = at(1), all = async (...urls) => (await Promise.all(urls.map((u) => get('a%20b.exe', u)))).every((a) => a === '302 https://g/a');
+    ok('/get/ leads straight to the file on Rootz', await get('a%20b.exe', now) === `302 ${now}`);
+    ok('and to GitHub when its address is missing, old or broken', await all(undefined, at(23.5), at(30), `${STORE}/a`, 'nonsense'));
+    ok('nobody is sent to another place', await all(at(1, `http${STORE.slice(5)}`), at(1, `${STORE}.evil.com`), at(1, 'https://evil.com')));
+    ok('a program that only looks gets GitHub, because the other address is for fetching', await get('a%20b.exe', now, 'HEAD') === '302 https://g/a');
+    ok('nothing else can be fetched through it', (await Promise.all(['other.exe', 'constructor', '%E0%A4%A'].map((n) => get(n, now)))).every((a) => a === '404 null')); }
   const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';
   ok('a person gets the page', await ask(`${F}/cli`) === '200 /cli text/html');
   ok('and may keep it for five minutes', (await worker.fetch(new Request(`${F}/cli`), { ASSETS })).headers.get('cache-control').includes('max-age=300'));

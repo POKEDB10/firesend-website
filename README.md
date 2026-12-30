@@ -16,8 +16,8 @@ Plain files, no packages. `public/` is the finished site. `site.mjs` builds it (
 2. Attach the same files, with the same names, to a GitHub release. Rootz gets its copy from there.
 3. GitHub looks for the files after each push and every 6 hours (`node site.mjs fetch`). Until it has found them the site goes on with the version before.
 
-The button on the start page starts the download at once, so it uses GitHub, which gives the file itself (`directButton` in `site.mjs`).
-On the download page the order under `hosts` in `releases.json` decides which place the button uses. The others are shown as backups.
+Every button starts the download at once. Rootz' own address (`rootz.so/d/...`) is a page with another button, so ours is `/get/<file name>`: `worker.js` asks Rootz for the file itself (no key needed) and takes GitHub when there is no answer within four seconds.
+The order under `hosts` in `releases.json` decides which place the buttons use. The others are shown as backups.
 If the first one loses the file, the next one takes over at the next `fetch`.
 A file counts only if its name, size and checksum are those of your own file. Rootz tells no checksum, so each new file there is fetched once and compared.
 

@@ -34,6 +34,17 @@ export default {
       return /^[a-z]*$/.test(name) ? markdown(name ? `/firesend/${name}` : '/firesend') : markdown('/index', 404);
     }
 
+    // A download button: the file itself, from Rootz, or from GitHub when Rootz does not hand it out within four seconds.
+    // Rootz makes an address that is good for an hour. A HEAD would count as a download there, and that address answers GET only.
+    if (path.startsWith('/get/')) {
+      const files = await (await env.ASSETS.fetch(new URL('/files.json', url))).json();
+      let name = ''; try { name = decodeURIComponent(url.pathname.slice(5)); } catch { /* no such file */ }
+      if (!Object.hasOwn(files, name)) return new Response('There is no such file. All downloads: https://firesend.pokedb.site/download\n', { status: 404, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8' } });
+      const { rootz, github } = files[name];
+      const there = rootz && request.method === 'GET' && await fetch(`https://rootz.so/api/files/download/${rootz}`, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).then((a) => a.data?.url).catch(() => null);
+      return new Response(null, { status: 302, headers: { location: String(there).startsWith('https://') ? there : github, 'cache-control': 'no-store' } });
+    }
+
     // The install commands of the command line: text for every program that fetches them, and readable in a browser.
     if (path === '/install.sh' || path === '/install.ps1') {
       const r = await env.ASSETS.fetch(new URL(path, url));

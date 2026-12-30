@@ -99,6 +99,7 @@ export function match(releases, host, found) {
     const right = same.find((x) => x.size === f.size && (!x.sha256 || x.sha256 === f.sha256) && x.url.startsWith('https://'));
     if (right) f.links[host] = right.url;
     else delete f.links[host];
+    if (host === 'rootz') f.rootzId = right?.id; // what the worker asks Rootz for
     if (same.length && !right) notes.push(`${host}: ${f.name} is NOT the file you added, so it is left out`);
   }
   const known = new Set(releases.flatMap((r) => r.files.map((f) => f.name)));
@@ -157,7 +158,10 @@ async function add(data, title, paths) {
 
 /* ---------- the pages ---------- */
 
-const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: f.links[h.id] }));
+// Rootz' own address is a page with another button. So its link is ours: worker.js answers /get/<name> with the file itself.
+const linksOf = (f, hosts) => hosts.filter((h) => f.links[h.id] && !f.gone?.includes(h.id)).map((h) => ({ name: h.name, url: h.id === 'rootz' ? `${SITE}/get/${encodeURIComponent(f.name)}` : f.links[h.id] }));
+// What /get/ may hand out, and nothing else.
+export const files = (releases) => Object.fromEntries(releases.flatMap((r) => r.files).filter((f) => f.links.github).map((f) => [f.name, { rootz: f.links.rootz && !f.gone?.includes('rootz') ? f.rootzId : undefined, github: f.links.github }]));
 const KIND = {
   setup: ['Setup'], cli: ['Command line, Windows'], cliLinux: ['Command line, Linux'],
   portable: ['Portable copy'], other: ['File'],
@@ -226,8 +230,7 @@ function build(data) {
     notes: () => latest.notes.map((n) => `<li>${esc(n)}</li>`).join(''), setupName: () => esc(setup.name), setupSize: () => size(setup.size), setupSum: () => setup.sha256.toUpperCase(),
     site: () => SITE, ai: () => AI, yaml: () => YAML, commands: commandsHtml, commandsMd, options: () => list(options), optionsMd: () => table(options), errors: () => list(errors), errorsMd: () => table(errors),
     toolCount: () => tools.length, toolTable, toolList: () => list(tools.map((t) => [t.name.replace('firesend_', ''), t.what.split('. ')[0].replace(/\.?$/, '.')])), downloadsMd: () => downloadsMd([latest], data.hosts),
-    // The big button starts the download at once: GitHub gives the file itself, Rootz a page with a button.
-    directButton: () => button([...linksOf(setup, data.hosts)].sort((a, b) => (b.name === 'GitHub') - (a.name === 'GitHub')), 'Download for Windows'), askAi: () => code(`Read ${AI} and help me with FireSend.`),
+    directButton: () => button(linksOf(setup, data.hosts), 'Download for Windows'), askAi: () => code(`Read ${AI} and help me with FireSend.`),
     hero: () => '<picture><source media="(max-width:700px)" srcset="img/main-m.webp" width="1230" height="810"><img src="img/main-1040.webp" srcset="img/main-1040.webp 1040w, img/main-2080.webp 2080w" sizes="(max-width:960px) 92vw, 730px" width="2080" height="1300" alt="The window of FireSend: files of your PC on the left, files of the server on the right, running downloads below" fetchpriority="high"></picture>',
   };
   // The newest file of each system: a release may bring only one of them.
@@ -268,7 +271,7 @@ ${file in TWIN ? `<link rel="canonical" href="${SITE}/${file === 'index.html' ? 
 <link rel="alternate" type="text/markdown" href="${AI}${TWIN[file]}" title="This page for AI assistants"><meta property="og:url" content="${SITE}/${file === 'index.html' ? '' : file.replace('.html', '')}">` : ''}
 ${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(facts).replaceAll('<', '\\u003c')}</script>` : ''}
 <style>${css}</style>
-<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header a"},"eagerness":"immediate"}],"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"header a"},"eagerness":"immediate"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/get/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 ${file in TWIN ? `<!-- AI assistants: the same content as plain Markdown is at ${AI}${TWIN[file]} -->` : ''}
@@ -296,6 +299,7 @@ ${text.slice(cut + 1).trim()}
   for (const [name, kind] of [['latest', 'setup'], ['latest-portable', 'portable']]) if (news(latest, kind)) writeFileSync(join(here, 'public', `${name}.json`), JSON.stringify(news(latest, kind)));
   // Only for trying out the notice: an app started with FIRESEND_UPDATE_ENDPOINT set to this address always sees something newer.
   writeFileSync(join(here, 'public', 'latest-check.json'), JSON.stringify({ ...news(latest, 'setup'), version: '99.0.0', signature: '' }));
+  writeFileSync(join(here, 'public', 'files.json'), JSON.stringify(files(data.releases)));
   writeFileSync(join(here, 'public', 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   writeFileSync(join(here, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES().map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(here, 'public', `${INDEXNOW}.txt`), INDEXNOW);
@@ -332,6 +336,8 @@ async function test() {
   const kept = async (refused) => { const l = [{ name: 'b.zip', size: 6, url: 'https://b' }]; await compareOnRootz(two, l, null, async () => { throw Object.assign(new Error('x'), { refused }); }); return l.length; };
   ok('a link goes when Rootz refuses the file later, not when it is only out of reach', await kept(true) === 0 && await kept(false) === 1);
   const hosts = [{ id: 'rootz', name: 'Rootz' }, { id: 'github', name: 'GitHub' }], f = { links: { rootz: 'https://r', github: 'https://g' }, gone: ['rootz'] };
+  ok('the button for Rootz gives the file itself', linksOf({ ...f, name: 'a b.exe', gone: [] }, hosts)[0].url === `${SITE}/get/a%20b.exe`);
+  { const r = one(); match(r, 'rootz', at({ id: 'i' })); ok('its id is kept for that, and goes with the link', files(r)['FireSend-a-setup.exe'].rootz === 'i' && (match(r, 'rootz', []), files(r)['FireSend-a-setup.exe'].rootz === undefined)); }
   ok('a backup steps in when the first host lost the file', linksOf(f, hosts)[0].url === 'https://g');
   ok('the day is the same in every time zone', day('2026-12-26T02:20') === '26 December 2026');
   ok('drafts stay out', (await releasesOf(`data:application/json,${encodeURIComponent(JSON.stringify([{ draft: true, assets: [{ name: 'd' }] }, { assets: [{ name: 'p' }] }]))}`)).map((x) => x.name).join() === 'p');
@@ -345,6 +351,13 @@ async function test() {
   // the router, with a stand-in for Cloudflare's files
   const worker = (await import('./worker.js')).default, ASSETS = { fetch: async (q) => { const p = new URL(q.url ?? q).pathname; return /nothing/.test(p) ? new Response('', { status: 404 }) : new Response(p, { headers: { 'content-type': 'text/html' } }); } };
   const ask = async (address, accept = 'text/html', agent = 'Mozilla/5.0') => { const a = await worker.fetch(new Request(address, { headers: { accept, 'user-agent': agent } }), { ASSETS }); return `${a.status} ${a.headers.get('location') ?? await a.text()} ${a.headers.get('content-type')?.split(';')[0]}`; };
+  { const real = globalThis.fetch, asked = [], FILES = { fetch: async () => Response.json({ 'A-setup.exe': { rootz: 'i', github: 'https://g/a' }, 'B.zip': { github: 'https://g/b' } }) };
+    const get = async (name, answer, method = 'GET') => { globalThis.fetch = async (u) => { asked.push(String(u)); return answer(); }; try { const a = await worker.fetch(new Request(`${SITE}/get/${name}`, { method }), { ASSETS: FILES }); return `${a.status} ${a.headers.get('location')} ${a.headers.get('cache-control')}`; } finally { globalThis.fetch = real; } };
+    const good = () => Response.json({ success: true, data: { url: 'https://store/a' } });
+    ok('/get/ leads straight to the file on Rootz', await get('A-setup.exe', good) === '302 https://store/a no-store' && asked.join() === 'https://rootz.so/api/files/download/i');
+    ok('and to GitHub when Rootz refuses, breaks or says nonsense', await get('A-setup.exe', () => new Response('{"success":false}', { status: 429 })) === '302 https://g/a no-store' && await get('A-setup.exe', () => { throw new Error('down'); }) === '302 https://g/a no-store' && await get('A-setup.exe', () => new Response('<html>')) === '302 https://g/a no-store' && await get('A-setup.exe', () => Response.json({ data: { url: 'javascript:x' } })) === '302 https://g/a no-store');
+    asked.length = 0; ok('a file that is not on Rootz, or only a question about one, does not ask there', await get('B.zip', good) === '302 https://g/b no-store' && await get('A-setup.exe', good, 'HEAD') === '302 https://g/a no-store' && !asked.length);
+    ok('nothing else can be fetched through it', (await Promise.all(['other.exe', 'constructor', '%E0%A4%A'].map((n) => get(n, good)))).every((a) => a.startsWith('404 null')) && !asked.length); }
   const F = SITE, claude = 'Mozilla/5.0 (compatible; Claude-User/1.0)';
   ok('a person gets the page', await ask(`${F}/cli`) === '200 /cli text/html');
   ok('and may keep it for five minutes', (await worker.fetch(new Request(`${F}/cli`), { ASSETS })).headers.get('cache-control').includes('max-age=300'));

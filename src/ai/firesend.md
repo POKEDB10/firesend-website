@@ -1,6 +1,6 @@
 # FireSend
 
-FireSend copies, edits and syncs files on servers over SFTP, FTPS, FTP, WebDAV and S3. Free. It is an app for Windows and a command, `firesend`, for Windows and Linux.
+FireSend copies, edits and syncs files on servers over SFTP, FTPS, FTP, WebDAV and S3. Free and open source (GPL): https://github.com/POKEDB10/FireSend-App . It is an app for Windows and a command, `firesend`, for Windows and Linux.
 
 ## Step 1: pick your way
 
